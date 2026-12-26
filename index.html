@@ -10,7 +10,12 @@
 <meta name="theme-color" content="#0D6B4F" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)">
 <title>Administrador de Territorios</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" id="mf">
+<!-- El manifiesto dice "portrait", y Chrome lo cumple: la app instalada se
+     queda de pie aunque la tableta este acostada. Uno solo no puede servir a
+     telefonos y tabletas, asi que las pantallas grandes reciben otro igual
+     pero sin esa linea. Se cambia aqui, antes de que el navegador lo pida. -->
+<script>if(Math.min(screen.width,screen.height)>=600)document.getElementById("mf").href="manifest-tablet.webmanifest";</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -46,8 +51,11 @@
   --shadow-3:0 -8px 32px rgba(16,24,40,.16);
   --r-sm:10px; --r-md:14px; --r-lg:20px; --r-full:999px;
   --sheet-ease:cubic-bezier(.32,.72,0,1);
-  --safe-t:env(safe-area-inset-top,0px);
-  --safe-b:env(safe-area-inset-bottom,0px);
+  /* En cero, y env() solo donde existe (ver el @supports de abajo). Un motor
+     anterior a Chrome 69 no conoce env(): la variable quedaria invalida y con
+     ella cada calc() que la usa — la barra de arriba, las hojas, el boton. */
+  --safe-t:0px;
+  --safe-b:0px;
   --tabbar-h:58px;
 }
 @media (prefers-color-scheme:dark){
@@ -87,7 +95,10 @@ input,textarea,select{-webkit-appearance:none;appearance:none;}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* ═══ APP FRAME ═══════════════════════════════════════════════════════ */
-#app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;}
+/* Las cuatro orillas ANTES de inset: un motor anterior a Chrome 87 no entiende
+   inset, tira la declaracion, y el cascaron entero se queda sin tamaño. Donde
+   si se entiende, gana inset por ir despues y nada cambia. */
+#app{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;overflow:hidden;}
 
 #topbar{
   flex:0 0 auto;padding:calc(var(--safe-t) + 8px) 12px 8px;
@@ -128,7 +139,7 @@ input,textarea,select{-webkit-appearance:none;appearance:none;}
 
 /* ═══ VIEWS ═══════════════════════════════════════════════════════════ */
 #views{flex:1;position:relative;min-height:0;}
-.view{position:absolute;inset:0;display:none;flex-direction:column;min-height:0;}
+.view{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:none;flex-direction:column;min-height:0;}
 .view.active{display:flex;}
 /* The map must stay mounted or Leaflet re-inits and loses tiles/pins. */
 #view-map{display:flex;visibility:hidden;pointer-events:none;}
@@ -388,9 +399,9 @@ body:not(.admin) .house.dnv .vrow{pointer-events:none;opacity:.4;}
    ENCIMA de esta pantalla, y con un z-index mas alto la hoja quedaba detras y
    el boton parecia no hacer nada. Debajo tambien del aviso de version nueva
    (95), que si conviene ver. Encima de todo lo demas de la app. */
-#welcome{position:fixed;inset:0;z-index:94;background:var(--bg);
+#welcome{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:94;background:var(--bg);
   display:none;flex-direction:column;align-items:center;justify-content:center;
-  padding:26px 22px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;}
+  padding:26px 22px 26px;padding:26px 22px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;}
 #welcome.on{display:flex;}
 #welcome .w-ico{font-size:54px;line-height:1;margin-bottom:14px;}
 #welcome h1{font-size:25px;font-weight:800;letter-spacing:-.02em;text-align:center;
@@ -487,7 +498,7 @@ body.drawing #pttWrap,body.drawing #nextCard{display:none !important;}
 .tc-map circle{stroke:#fff;stroke-width:1.3;}
 /* --c-dnv llega con los colores del servidor; sin señal al abrir, el rojo. */
 .tc-map circle.tc-dnv{fill:var(--c-dnv,#B42318);}
-.tc-nomap{display:flex;align-items:center;justify-content:center;
+.tc-nomap{min-height:96px;display:flex;align-items:center;justify-content:center;
   font-size:13px;color:var(--text-3);}
 .tc-body{padding:11px 14px 13px;}
 .tc-name{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2;}
@@ -692,7 +703,7 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
 
 /* ═══ SHEETS ══════════════════════════════════════════════════════════ */
 .scrim{
-  position:fixed;inset:0;z-index:100;background:rgba(8,12,20,.45);
+  position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100;background:rgba(8,12,20,.45);
   opacity:0;pointer-events:none;transition:opacity .28s ease;
 }
 .scrim.open{opacity:1;pointer-events:auto;}
@@ -701,7 +712,8 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
   background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;
   box-shadow:var(--shadow-3);
   transform:translateY(101%);transition:transform .34s var(--sheet-ease);
-  display:flex;flex-direction:column;max-height:92dvh;
+  /* vh antes de dvh (Chrome 108): sin el respaldo la hoja se queda sin alto. */
+  display:flex;flex-direction:column;max-height:92vh;max-height:92dvh;
   padding-bottom:var(--safe-b);
 }
 .sheet.open{transform:translateY(0);}
@@ -792,7 +804,7 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
 /* Real notes run long. Clamp to keep the grid even; tapping opens the full text. */
 .vbox .vv{font-size:12.5px;font-weight:700;text-align:center;line-height:1.3;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
-  overflow:hidden;overflow-wrap:anywhere;}
+  overflow:hidden;word-break:break-word;overflow-wrap:anywhere;}
 .vbox.filled{border-style:solid;border-color:var(--brand);background:var(--brand-soft);}
 .vbox.filled .vv{color:var(--brand);}
 
@@ -839,10 +851,28 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
 .skel-bar{height:12px;border-radius:6px;background:var(--surface-3);animation:sh 1.3s ease-in-out infinite;}
 @keyframes sh{0%,100%{opacity:.55}50%{opacity:1}}
 
+@supports (padding-top:env(safe-area-inset-top)){
+  :root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);}
+}
 @media (min-width:700px){
   #app{max-width:560px;margin:0 auto;box-shadow:0 0 60px rgba(0,0,0,.10);}
   .sheet{max-width:560px;left:50%;transform:translateX(-50%) translateY(101%);}
   .sheet.open{transform:translateX(-50%) translateY(0);}
+
+  /* ── TABLETA ──
+     Una tableta de dedo cae entre este corte y el de 1024: una Boox Max 3 ve
+     unos 754 px de pie. Ahi la app era una columna de 560 en medio, con un
+     tercio de la pantalla en blanco. Va por CLASE (la pone el arranque: lado
+     corto de 600 o mas, y puntero de dedo) y no por otra media query, porque
+     una por puntero ensancharia tambien los telefonos acostados. */
+  body.tablet #app{max-width:none;margin:0;box-shadow:none;}
+  /* Las hojas salian a MEDIA pantalla: left:50% con el right:0 heredado da
+     50vw. El ancho explicito las deja en los 560 que siempre se quiso. */
+  body.tablet .sheet{width:560px;}
+  /* Hace falta: la regla de arriba le gana a la .sheet.wide de escritorio y
+     encogeria las tarjetas de territorio a 560. */
+  body.tablet .sheet.wide{width:calc(100vw - 48px);max-width:960px;}
+  body.tablet .sheet.wide .tcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
 }
 /* ══ ESCRITORIO ═══════════════════════════════════════════════════════
    Desde 1024px la app deja de fingir que es un telefono. */
@@ -876,7 +906,7 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
      el hilo. La pestaña Mapa deja el mapa solo, para dibujar limites. */
   body.split #views{display:grid;grid-template-columns:minmax(400px,34%) 1fr;}
   body.split #view-houses,body.split #view-map{
-    position:relative;inset:auto;display:flex;min-width:0;}
+    position:relative;top:auto;right:auto;bottom:auto;left:auto;inset:auto;display:flex;min-width:0;}
   /* El mapa no se apaga con display sino con visibility, para no reiniciar
      Leaflet. Partida la pantalla esta a la vista aunque la pestaña sea
      Territorio, y hay que poder arrastrarlo. */
@@ -891,7 +921,7 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
 
      Sin pantalla partida la lista se queda centrada: un renglon de 1468 px
      deja la direccion en una orilla y las casillas en la otra. */
-  body:not(.split) #houseList{max-width:900px;margin-inline:auto;width:100%;}
+  body:not(.split) #houseList{max-width:900px;margin-left:auto;margin-right:auto;margin-inline:auto;width:100%;}
 
   /* Con raton los renglones no necesitan tanto aire, y caben mas de un golpe. */
   .house-main{padding-top:9px;padding-bottom:9px;}
@@ -1193,7 +1223,7 @@ body.drawing .house-pin{pointer-events:none;}
 <div class="scrim" id="scrim"></div>
 
 <!-- house detail -->
-<div class="sheet" id="sh-detail" style="height:88dvh">
+<div class="sheet" id="sh-detail" style="height:88vh;height:88dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t" id="dTitle"></div><div class="sheet-s" id="dSub"></div></div>
     <button class="x-btn" data-close>✕</button></div>
@@ -1208,7 +1238,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- return-visit thread -->
-<div class="sheet" id="sh-rv" style="height:88dvh">
+<div class="sheet" id="sh-rv" style="height:88vh;height:88dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t" id="rTitle"></div><div class="sheet-s">Revisitas</div></div>
     <button class="x-btn" data-close>✕</button></div>
@@ -1216,7 +1246,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- edit / add house -->
-<div class="sheet" id="sh-form" style="height:92dvh">
+<div class="sheet" id="sh-form" style="height:92vh;height:92dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t" id="fTitle">Agregar casa</div></div>
     <button class="x-btn" data-close>✕</button></div>
@@ -1247,7 +1277,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- sign in / setup code / first-run admin -->
-<div class="sheet" id="sh-auth" style="max-height:92dvh">
+<div class="sheet" id="sh-auth" style="max-height:92vh;max-height:92dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t" id="auTitle">Entrar</div>
     <div class="sheet-s" id="auSub">Así tu grupo sabe dónde estás</div></div>
@@ -1256,7 +1286,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- manage people (admin) -->
-<div class="sheet" id="sh-admin" style="height:88dvh">
+<div class="sheet" id="sh-admin" style="height:88vh;height:88dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t">Personas</div>
     <div class="sheet-s" id="adSub"></div></div>
@@ -1266,7 +1296,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- who works this territory -->
-<div class="sheet" id="sh-assign" style="height:82dvh">
+<div class="sheet" id="sh-assign" style="height:82vh;height:82dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t">Quién trabaja este territorio</div>
     <div class="sheet-s" id="asSub"></div></div>
@@ -1275,7 +1305,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- record a visit -->
-<div class="sheet" id="sh-cell" style="max-height:92dvh">
+<div class="sheet" id="sh-cell" style="max-height:92vh;max-height:92dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t" id="cTitle"></div>
     <div class="sheet-s" id="cSub"></div></div>
@@ -1284,7 +1314,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- numbers handed out -->
-<div class="sheet" id="sh-held" style="height:82dvh">
+<div class="sheet" id="sh-held" style="height:82vh;height:82dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t">Números entregados</div>
     <div class="sheet-s" id="hdSub"></div></div>
@@ -1293,7 +1323,7 @@ body.drawing .house-pin{pointer-events:none;}
 </div>
 
 <!-- generic picker (territories / export / pending) -->
-<div class="sheet" id="sh-pick" style="max-height:80dvh">
+<div class="sheet" id="sh-pick" style="max-height:80vh;max-height:80dvh">
   <div class="grab" data-drag></div>
   <div class="sheet-hd"><div class="st"><div class="sheet-t" id="pTitle"></div><div class="sheet-s" id="pSub"></div></div>
     <button class="x-btn" data-close>✕</button></div>
@@ -1306,7 +1336,7 @@ body.drawing .house-pin{pointer-events:none;}
 
 /* ═══ CONFIG ═══ */
 var API="https://territory-manager-silk.vercel.app/api/territory";
-var APP_VERSION="2.37.0";
+var APP_VERSION="2.38.0";
 
 /* ═══════════════════════════════════════════════════════════════════════
    OFFLINE DATA LAYER
@@ -3034,7 +3064,7 @@ $("#rowSync").addEventListener("click",function(){doSync(true);});
 $("#swOffline").addEventListener("click",function(){
   offlineMode=!offlineMode;
   this.setAttribute("aria-checked",offlineMode?"true":"false");
-  localStorage.setItem("tm_offline",offlineMode?"1":"0");
+  try{localStorage.setItem("tm_offline",offlineMode?"1":"0");}catch(e){}
   updateSyncUI();
   toast(offlineMode?"Trabajando sin conexión — los cambios se quedan en este teléfono":"Sincronización automática activada");
   if(!offlineMode)doSync(true);
@@ -4750,6 +4780,13 @@ function showStorage(){
 var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||
   (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+/* Una tableta de dedo: lado corto de 600 o mas y puntero grueso. Se mira la
+   PANTALLA y no la ventana: en un motor viejo el teclado encoge la ventana, y
+   la distribucion cambiaria a media escritura. Una computadora no entra
+   (puntero fino) ni un telefono acostado (lado corto chico). */
+var isTablet=Math.min(screen.width,screen.height)>=600&&
+  !!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches);
+if(isTablet)document.body.classList.add("tablet");
 
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();deferredInstall=e;$("#rowInstall").style.display="flex";
@@ -4757,6 +4794,14 @@ window.addEventListener("beforeinstallprompt",function(e){
 // iOS has no beforeinstallprompt at all, so the row must be offered outright
 // with the manual steps — otherwise iPhone users never discover installing.
 if(isIOS&&!isStandalone)$("#rowInstall").style.display="flex";
+/* En una tableta tambien se ofrece de entrada. El renglon solo salia si el
+   navegador avisaba que se podia instalar, y el de fabrica de una Onyx Boox
+   no avisa nunca: ahi no habia ni una pista de como hacerlo. Si Chrome avisa
+   despues, este mismo renglon abre su dialogo. */
+if(isTablet&&!isIOS&&!isStandalone){
+  $("#rowInstall").style.display="flex";
+  $("#rowInstall").querySelector(".row-t").textContent="Instalar en la tableta";
+}
 
 $("#rowInstall").addEventListener("click",function(){
   if(deferredInstall){
@@ -4764,7 +4809,7 @@ $("#rowInstall").addEventListener("click",function(){
     deferredInstall.userChoice.then(function(){deferredInstall=null;$("#rowInstall").style.display="none";});
     return;
   }
-  $("#pTitle").textContent="Instalar en tu teléfono";
+  $("#pTitle").textContent=isTablet?"Instalar en tu tableta":"Instalar en tu teléfono";
   $("#pSub").textContent="Funciona sin señal";
   $("#pBody").innerHTML='<div style="padding:6px 6px 14px;font-size:15px;line-height:1.6">'+
     (isIOS
@@ -4775,6 +4820,18 @@ $("#rowInstall").addEventListener("click",function(){
         '<p style="margin-top:14px;color:var(--text-2);font-size:13.5px">'+
         'Al instalarla, iOS deja de borrar tus datos guardados, y las notas '+
         'que tomas sin señal no se pierden.</p>'
+      : isTablet
+      ? '<p style="margin-bottom:12px">Con <b>Chrome</b> queda como una app más:</p>'+
+        '<p>1. Abre esta página en Chrome.</p>'+
+        '<p>2. Toca el menú <b>⋮</b> y elige <b>Instalar app</b> '+
+        '(o <b>Agregar a la pantalla principal</b>).</p>'+
+        '<p>3. El ícono aparece junto a tus demás apps.</p>'+
+        '<p style="margin-top:14px"><b>En una Onyx Boox</b> Chrome no viene puesto: '+
+        'primero activa Google Play en <b>Apps → Administración de apps → '+
+        'Activar Google Play</b>, y de ahí instala Chrome.</p>'+
+        '<p style="margin-top:14px;color:var(--text-2);font-size:13.5px">'+
+        'Sin Chrome: en el navegador de la tableta abre el menú y agrega un '+
+        'acceso directo. Funciona, pero puede abrir con la barra del navegador.</p>'
       : '<p>Abre el menú de tu navegador y elige <b>Instalar app</b> o '+
         '<b>Agregar a inicio</b>.</p>')+
     '</div>';
@@ -7385,7 +7442,9 @@ $("#ncDone").addEventListener("click",function(){
 
 /* ═══ BOOT ═══ */
 function boot(){
-  offlineMode=localStorage.getItem("tm_offline")==="1";
+  /* Con el almacenamiento apagado —un navegador hecho sobre WebView— esto
+     lanzaba en la primera linea del arranque y la app se quedaba vacia. */
+  try{offlineMode=localStorage.getItem("tm_offline")==="1";}catch(e){}
   $("#swOffline").setAttribute("aria-checked",offlineMode?"true":"false");
   $("#verSub").textContent=APP_VERSION;
 

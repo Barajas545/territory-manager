@@ -2,7 +2,7 @@
    Lives at the GitHub Pages project subpath, so its scope is /territory-manager/.
    Bump CACHE_VERSION on every deploy that changes the shell. */
 
-const CACHE_VERSION = 'v55';
+const CACHE_VERSION = 'v56';
 const SHELL_CACHE = `tm-shell-${CACHE_VERSION}`;
 const VENDOR_CACHE = `tm-vendor-${CACHE_VERSION}`;
 const TILE_CACHE = 'tm-tiles-v1'; // survives shell upgrades; tiles never go stale
@@ -11,7 +11,7 @@ const TILE_CACHE = 'tm-tiles-v1'; // survives shell upgrades; tiles never go sta
 const SAVED_TILES = 'tm-map-saved';
 const TILE_LIMIT = 800;
 
-const SHELL = ['./', './index.html', './manifest.webmanifest'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-tablet.webmanifest'];
 
 const VENDOR = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',

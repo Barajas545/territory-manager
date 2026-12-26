@@ -91,7 +91,8 @@ check('la lista y el mapa comparten la pantalla',
 check('la lista tiene un mínimo para no quedar angosta',
   /minmax\(400px,34%\)/.test(esc));
 check('sin pantalla partida la lista se queda centrada',
-  /body:not\(\.split\)\s+#houseList\{max-width:900px;margin-inline:auto/.test(esc));
+  /body:not\(\.split\)\s+#houseList\{max-width:900px;margin-left:auto;margin-right:auto;margin-inline:auto/.test(esc),
+  'el respaldo viejo va ANTES que margin-inline, para un motor anterior a Chrome 87');
 check('un solo corte de tamaño para escritorio, no dos',
   (src.match(/@media \(min-width:\d+px\)/g) || []).join(',') ===
     '@media (min-width:700px),@media (min-width:1024px)',
