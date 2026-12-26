@@ -1099,12 +1099,15 @@ body.eink #toast.bad::before{content:"\26A0  ";}
 body.eink #ptt.rec{transform:none;background:#fff;color:#000;border:4px solid #000;}
 
 /* 5 · El estado de la casa: la FORMA dice lo que decia el color.
-       aro = nunca · lleno = reciente · mitad = ya toca · rombo = atrasada · cuadro = no visitar
+       aro = nunca · lleno = reciente · mitad = ya toca · cruz = atrasada · cuadro = no visitar
        Los filtros de arriba llevan las mismas formas junto a su palabra: son la leyenda. */
 body.eink .house-dot,body.eink .chip .cdot{width:12px;height:12px;border:2px solid #000;background:#fff;}
 body.eink .dot-recent,body.eink .chip[data-f="recent"] .cdot{background:#000;}
 body.eink .dot-due,body.eink .chip[data-f="due"] .cdot{background:linear-gradient(90deg,#000 50%,#fff 50%);}
-body.eink .dot-overdue,body.eink .chip[data-f="overdue"] .cdot{background:#000;border-radius:0;transform:rotate(45deg);}
+/* Una cruz gruesa, no un rombo: frente a la tableta el rombo se confundia con
+   el cuadro de No visitar. Dos barras de 5px en una caja de 15. */
+body.eink .dot-overdue,body.eink .chip[data-f="overdue"] .cdot{width:15px;height:15px;border:0;border-radius:0;
+  background:linear-gradient(#000,#000) center/100% 5px no-repeat,linear-gradient(#000,#000) center/5px 100% no-repeat;}
 body.eink .dot-dnv{background:#000;border-radius:0;}
 body.eink .chip[data-f="all"] .cdot{display:none;}
 body.eink #syncPill.pending .sdot,body.eink #syncPill.offline .sdot{background:#fff;border:2px solid #000;}
@@ -1137,11 +1140,18 @@ body.eink .leaflet-overlay-pane path.me-dot{fill:#fff;fill-opacity:1;stroke-widt
    alfileres que quedaban debajo del nombre. */
 body.eink .terr-label{color:#000;text-shadow:-2px 0 0 #fff,2px 0 0 #fff,0 -2px 0 #fff,0 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff;}
 /* Los alfileres llevan su color en linea, de ahi los !important.
-   aro = nunca · disco = reciente · mitad = ya toca · rombo = atrasada · doble aro = revisita */
+   aro = nunca · disco = reciente · mitad = ya toca · cruz = atrasada · doble aro = revisita */
 body.eink .house-pin>div{background:#fff!important;border-color:#000!important;box-shadow:none!important;}
 body.eink .house-pin.p-recent>div{background:#000!important;box-shadow:0 0 0 1.5px #fff!important;}
 body.eink .house-pin.p-due>div{background:linear-gradient(90deg,#000 50%,#fff 50%)!important;}
-body.eink .house-pin.p-overdue>div{background:#000!important;border-radius:0!important;transform:rotate(45deg) scale(.8);}
+/* La cruz del mapa lleva su orilla blanca dibujada (una cruz blanca mas gruesa
+   debajo de la negra): sobre el gris de las calles una cruz sola se pierde. */
+body.eink .house-pin.p-overdue>div{border:0!important;border-radius:0!important;
+  background:linear-gradient(#000,#000) center/18px 6px no-repeat,linear-gradient(#000,#000) center/6px 18px no-repeat,
+    linear-gradient(#fff,#fff) center/22px 10px no-repeat,linear-gradient(#fff,#fff) center/10px 22px no-repeat!important;}
+/* Atrasada Y revisita: la cruz dentro del doble aro. */
+body.eink .house-pin.p-overdue.p-rv>div{border-radius:50%!important;
+  background:linear-gradient(#000,#000) center/16px 6px no-repeat,linear-gradient(#000,#000) center/6px 16px no-repeat,#fff!important;}
 body.eink .house-pin.p-rv>div{box-shadow:0 0 0 2px #fff,0 0 0 4px #000!important;}
 body.eink .tc-map polygon{fill:none;stroke:#000;}
 body.eink .tc-map circle{fill:#000;stroke:#fff;}
@@ -1539,7 +1549,7 @@ body.eink [id$="Err"]{font-weight:700;}
 
 /* ═══ CONFIG ═══ */
 var API="https://territory-manager-silk.vercel.app/api/territory";
-var APP_VERSION="2.39.0";
+var APP_VERSION="2.39.1";
 
 /* ── pantalla de tinta electronica ─────────────────────────────────────
    Una pagina no puede saber que esta en tinta electronica: la tableta le

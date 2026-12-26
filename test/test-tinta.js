@@ -98,9 +98,16 @@ check('y en un botón negro el filo es blanco', /body\.eink \.btn-p:active[\s\S]
 check('el estado de la casa se dice con cinco formas distintas',
   /\.dot-recent[^{]*\{background:#000;\}/.test(tinta) &&
   /\.dot-due[^{]*\{background:linear-gradient/.test(tinta) &&
-  /\.dot-overdue[^{]*\{[^}]*rotate\(45deg\)/.test(tinta) &&
+  /\.dot-overdue[^{]*\{[^}]*center\/100% 5px no-repeat,linear-gradient\(#000,#000\) center\/5px 100% no-repeat/.test(tinta) &&
   /\.dot-dnv\{background:#000;border-radius:0;\}/.test(tinta),
-  'aro, lleno, mitad, rombo, cuadro');
+  'aro, lleno, mitad, cruz, cuadro');
+/* Frente a la tableta el rombo (un cuadro girado) se confundía con el cuadro
+   de No visitar: ahora es una cruz gruesa, y nada del bloque gira 45 grados. */
+check('la atrasada es una cruz, en la lista y en el mapa; ya no hay rombos',
+  !/rotate\(45deg\)/.test(tinta) && /\.house-pin\.p-overdue>div\{border:0!important;border-radius:0!important;\s*background:linear-gradient/.test(tinta));
+check('una revisita atrasada sigue llevando el doble aro: la cruz va adentro',
+  /\.house-pin\.p-overdue\.p-rv>div\{border-radius:50%!important;/.test(tinta) &&
+  tinta.indexOf('.house-pin.p-rv>div{box-shadow') > tinta.indexOf('.house-pin.p-overdue.p-rv>div'));
 check('los filtros llevan las mismas formas: son la leyenda',
   ['recent', 'due', 'overdue'].every(f => tinta.indexOf('.chip[data-f="' + f + '"] .cdot') !== -1));
 check('las tres franjas de renglón se distinguen por su dibujo',
