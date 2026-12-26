@@ -1012,9 +1012,206 @@ body.drawing .house-pin{pointer-events:none;}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
+
+/* ══ TINTA ════════════════════════════════════════════════════════════
+   Pantallas de tinta electronica: 16 grises, lentas, y dejan fantasma de lo
+   que se mueve. En gris, el verde, el naranja y el rojo de la app salen del
+   MISMO tono, asi que todo lo que el color decia aqui lo dice una forma, un
+   borde o un relleno.
+
+   TODO cuelga de body.eink, que solo pone el ajuste "Pantalla de tinta" de
+   Opciones: sin la clase, nada de este bloque existe. */
+
+/* 1 · Paleta: blanco y negro. Le gana a la clara y a la oscura —y a los
+       colores de renglon que el administrador haya escogido— porque se
+       declara en body, mas cerca de todo que :root. */
+body.eink{
+  --bg:#fff; --surface:#fff; --surface-2:#fff; --surface-3:#ddd;
+  --text:#000; --text-2:#000; --text-3:#000;
+  --border:#000; --border-strong:#000;
+  --brand:#000; --brand-soft:#fff; --brand-ink:#fff;
+  --rv:#000; --rv-soft:#fff; --unit:#000; --unit-soft:#fff; --street:#000;
+  --held:#000; --held-ink:#fff;
+  --ok:#000; --ok-soft:#fff; --warn:#000; --warn-soft:#fff;
+  --wait:#000; --wait-soft:#fff; --bad:#000; --bad-soft:#fff;
+  --none:#000; --none-soft:#fff;
+  --c-dnv:#000; --c-dnv-soft:#fff; --c-assigned:#000; --c-assigned-soft:#fff;
+  --c-talked:#000; --c-talked-soft:#fff;
+  /* Una sombra suave sale como mancha gris: se vuelve un filo. */
+  --shadow-1:0 0 0 1px #000; --shadow-2:0 0 0 2px #000; --shadow-3:none;
+}
+
+/* 2 · Nada se mueve: cada cuadro de una animacion es un repintado a medias. */
+body.eink *,body.eink *::before,body.eink *::after{animation:none!important;transition:none!important;}
+body.eink .vc:active,body.eink .pk:active,body.eink .out:active,
+body.eink #fab:active,body.eink .btn-p:active{transform:none;filter:none;}
+/* El toque se confirma con un filo, que es un repintado chico y nitido. */
+body.eink button:active{outline:3px solid #000;outline-offset:-3px;}
+/* En un boton negro el filo negro no se ve, y ya se le quito lo demas: blanco. */
+body.eink .btn-p:active,body.eink #fab:active,body.eink #ncDone:active,
+body.eink #xhairAdd:active,body.eink [aria-pressed="true"]:active,
+body.eink [aria-selected="true"]:active{outline-color:#fff;}
+/* El velo gris era media pantalla de tramado. Sigue ahi para cerrar al tocar. */
+body.eink .scrim{background:transparent;}
+body.eink .sheet{border:3px solid #000;}
+/* Al escoger casas, el resto bajaba a 40% de opacidad: gris tramado. */
+body.eink.picking .vrow,body.eink.picking .dnv-band{opacity:1;visibility:hidden;}
+
+/* 3 · Lo que era un relleno gris claro ahora es un borde. */
+body.eink .scope-btn,body.eink #syncPill,body.eink .chip,body.eink .tool-btn,
+body.eink .btn-s,body.eink .btn-d,body.eink .x-btn,body.eink .gps-btn,
+body.eink #drawBar button,body.eink #ncDir,body.eink .seg,body.eink .note-box,
+body.eink .held-nums .nc,body.eink .tc-tag,body.eink .badge,body.eink .pill-tag,
+body.eink .code-box,body.eink .rv-appt,body.eink #dnvBanner,body.eink .dnv-due,
+body.eink #welcome .w-tip,body.eink #guestHead .gh-msg,body.eink #guestHead .gh-back,
+body.eink .pin-pop .pp-det{border:1.5px solid #000;}
+body.eink .street-hd{border-bottom:2px solid #000;}
+/* El borde del campo ya es negro: el foco se dice engordandolo. */
+body.eink #searchBox:focus,body.eink .f input:focus,body.eink .f textarea:focus,
+body.eink .f select:focus{box-shadow:inset 0 0 0 2px #000;}
+body.eink .house.otro{opacity:1;}
+body.eink .house.otro .house-num{font-weight:400;}
+/* Dos filos a los lados: a todo lo ancho caen fuera de la pantalla, y en una
+   columna angosta le dan orilla. */
+body.eink #app{box-shadow:-2px 0 0 #000,2px 0 0 #000;}
+/* El boton de agregar es negro y flota sobre la lista: encima de una franja de
+   No visitar, tambien negra, desaparecia. Un aro blanco lo separa de lo que
+   tenga debajo. */
+body.eink #fab{box-shadow:0 0 0 3px #fff,0 0 0 5px #000;}
+
+/* 4 · Elegido = invertido. Antes era un matiz de verde sobre gris claro. */
+body.eink .chip[aria-pressed="true"],body.eink .tab[aria-selected="true"],
+body.eink .seg button[aria-selected="true"],body.eink .out[aria-pressed="true"]{background:#000;color:#fff;box-shadow:none;}
+body.eink .out[aria-pressed="true"] .ol{color:#fff;}
+body.eink .chip[aria-pressed="true"] .cdot{filter:invert(1);}
+body.eink .tab .tbadge{background:#fff;color:#000;border:1.5px solid #000;}
+body.eink .tcard.on{box-shadow:0 0 0 5px #000;}
+body.eink .sw{background:#fff;border:2px solid #000;}
+body.eink .sw::after{background:#000;top:1px;left:1px;}
+body.eink .sw[aria-checked="true"]{background:#000;}
+body.eink .sw[aria-checked="true"]::after{background:#fff;}
+/* Negro sobre negro: estos tomaban el color de marca encima de una barra oscura. */
+body.eink #toast .undo{color:#fff;}
+body.eink #pbAssign{background:#fff;color:#000;}
+body.eink #pbCancel,body.eink #updateBar button{background:none;border:1.5px solid #fff;}
+body.eink #toast.bad{background:#fff;color:#000;border:3px solid #000;}
+body.eink #toast.bad::before{content:"\26A0  ";}
+body.eink #ptt.rec{transform:none;background:#fff;color:#000;border:4px solid #000;}
+
+/* 5 · El estado de la casa: la FORMA dice lo que decia el color.
+       aro = nunca · lleno = reciente · mitad = ya toca · rombo = atrasada · cuadro = no visitar
+       Los filtros de arriba llevan las mismas formas junto a su palabra: son la leyenda. */
+body.eink .house-dot,body.eink .chip .cdot{width:12px;height:12px;border:2px solid #000;background:#fff;}
+body.eink .dot-recent,body.eink .chip[data-f="recent"] .cdot{background:#000;}
+body.eink .dot-due,body.eink .chip[data-f="due"] .cdot{background:linear-gradient(90deg,#000 50%,#fff 50%);}
+body.eink .dot-overdue,body.eink .chip[data-f="overdue"] .cdot{background:#000;border-radius:0;transform:rotate(45deg);}
+body.eink .dot-dnv{background:#000;border-radius:0;}
+body.eink .chip[data-f="all"] .cdot{display:none;}
+body.eink #syncPill.pending .sdot,body.eink #syncPill.offline .sdot{background:#fff;border:2px solid #000;}
+
+/* 6 · La franja del renglon: el DIBUJO dice cual de las tres.
+       gruesa = no visitar · doble = lo tiene otra persona · punteada = se hablo con alguien */
+body.eink .house.t-dnv{border-left:10px solid #000;}
+body.eink .house.t-assigned{border-left:6px double #000;}
+body.eink .house.t-talked{border-left:5px dotted #000;}
+body.eink .dnv-band{background:#000;color:#fff;}
+body.eink .dnv-band .dnv-due{background:#fff;color:#000;}
+
+/* 7 · Las casillas. La letra ya decia que paso; el relleno dice el grupo.
+       rayas = vacia · contorno = hay que volver · negra = se hablo ·
+       negra con doble filo = revisita · puntos = cerrada */
+body.eink .vc.on{border-width:2px;}
+body.eink .vc.k-M,body.eink .vc.k-W,body.eink .vc.k-T,body.eink .vc.k-RV{background:#000;color:#fff;}
+body.eink .vc.k-RV{box-shadow:inset 0 0 0 2px #000,inset 0 0 0 4px #fff;}
+body.eink .vc.k-NI,body.eink .vc.k-X{background:#fff;border-style:dotted;}
+body.eink .vc.k-DNV{border-width:3px;}
+
+/* 8 · El mapa. */
+/* Oscurece letras y orillas de calle sin borrar nada. Afinar frente a la tableta. */
+body.eink .leaflet-tile-pane{filter:grayscale(1) brightness(.85) contrast(1.5);}
+body.eink .leaflet-overlay-pane path{stroke:#000;stroke-opacity:1;fill-opacity:0;}
+body.eink .leaflet-overlay-pane path.terr-ctx{stroke-width:1.5;stroke-dasharray:2 6;}
+/* Yo: una dona gruesa. Ninguna casa se ve asi. */
+body.eink .leaflet-overlay-pane path.me-dot{fill:#fff;fill-opacity:1;stroke-width:7;}
+/* Un halo blanco sin difuminar, no un recuadro: el recuadro tapaba los
+   alfileres que quedaban debajo del nombre. */
+body.eink .terr-label{color:#000;text-shadow:-2px 0 0 #fff,2px 0 0 #fff,0 -2px 0 #fff,0 2px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff;}
+/* Los alfileres llevan su color en linea, de ahi los !important.
+   aro = nunca · disco = reciente · mitad = ya toca · rombo = atrasada · doble aro = revisita */
+body.eink .house-pin>div{background:#fff!important;border-color:#000!important;box-shadow:none!important;}
+body.eink .house-pin.p-recent>div{background:#000!important;box-shadow:0 0 0 1.5px #fff!important;}
+body.eink .house-pin.p-due>div{background:linear-gradient(90deg,#000 50%,#fff 50%)!important;}
+body.eink .house-pin.p-overdue>div{background:#000!important;border-radius:0!important;transform:rotate(45deg) scale(.8);}
+body.eink .house-pin.p-rv>div{box-shadow:0 0 0 2px #fff,0 0 0 4px #000!important;}
+body.eink .tc-map polygon{fill:none;stroke:#000;}
+body.eink .tc-map circle{fill:#000;stroke:#fff;}
+body.eink .tc-map circle.tc-s-never,body.eink .tc-map circle.tc-s-overdue{fill:#fff;stroke:#000;stroke-width:1.6;}
+body.eink .route-pin{background:#000;box-shadow:0 0 0 2px #000;}
+body.eink .route-pin.done{background:#fff;color:#000;border-color:#000;box-shadow:none;}
+/* Circulo = casa, cuadro = limite. El primer vertice y los de en medio, huecos. */
+body.eink .bv-h,body.eink .bm-h{border-radius:0;background:#000;box-shadow:0 0 0 2px #000;}
+body.eink .bv-h.first,body.eink .bm-h{background:#fff;border-color:#000;box-shadow:none;}
+body.eink #xhair::before,body.eink #xhair::after{background:#000;}
+body.eink #xhair span{border-color:#000;}
+body.eink .leaflet-bar,body.eink .leaflet-popup-content-wrapper{border:2px solid #000;box-shadow:none;}
+body.eink .leaflet-popup-tip{box-shadow:none;border:2px solid #000;}
+body.eink .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:26px;color:#000;}
+body.eink .pin-pop .pp-s{color:#000;}
+body.eink .pin-pop .pp-log{background:#000;}
+/* ── 9. Lo que una revision encontro despues, regla por regla ────────── */
+/* Apagado NO es "mas palido": un 50% de opacidad es gris tramado, y cada
+   guardado hacia parpadear el boton negro a gris y de vuelta. Apagado es
+   hueco con orilla de rayas. */
+body.eink .btn[disabled],body.eink #drawBar button:disabled,body.eink #ptt[disabled]{opacity:1;background:#fff;color:#000;border:2px dashed #000;box-shadow:none;}
+body.eink #pbAssign{opacity:1!important;}
+body.eink #pbAssign:disabled{background:none;color:#fff;border:2px dashed #fff;}
+body.eink .sw:disabled{opacity:1!important;border-style:dashed;}
+body.eink .sw:disabled[aria-checked="true"]{background:#fff;}
+body.eink .sw:disabled[aria-checked="true"]::after{background:#000;}
+body.eink .leaflet-touch .leaflet-bar a.leaflet-disabled{color:#999;background:#fff;}
+/* "Paso Robles 3 61": el numero de casas pegado al del territorio. */
+body.eink .scope-btn .count{border:1.5px solid #000;}
+/* El texto de la tarjeta quedaba a 1px de una orilla que ahora es negra. */
+body.eink .tc-body{display:block;}
+/* Esperando al GPS: la animacion ya no existe y la transparencia es gris. */
+body.eink .gps-btn.busy{background:#000;}
+body.eink #locateBtn[style*="opacity"]{opacity:1!important;background:#000;}
+/* El vertice elegido para las flechas y Supr tiene que verse elegido. */
+body.eink .bv-h.sel,body.eink .bv-h.first.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px #000;}
+/* Lo de Leaflet que seguia gris. */
+body.eink .leaflet-container .leaflet-control-attribution{opacity:1;background:#fff;color:#000;border:1px solid #000;}
+body.eink .leaflet-container .leaflet-control-attribution a{color:#000;text-decoration:underline;}
+body.eink .leaflet-container a.leaflet-popup-close-button{color:#000;}
+body.eink .leaflet-popup-content-wrapper{color:#000;}
+body.eink .leaflet-bar a{border-bottom-color:#000;}
+/* Negro que flota sobre negro: el mismo aro blanco que el boton de agregar. */
+body.eink #toast,body.eink #xhairAdd,body.eink #ptt,body.eink .map-fab[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #000;}
+body.eink .chip .cnum,body.eink .rv-appt span,body.eink .meta .mi{opacity:1;}
+body.eink .mate-pin .mp-dot{box-shadow:0 0 0 2px #000;}
+body.eink .mate-pin .mp-name,body.eink #pttHint{background:#000;}
+body.eink .f select{background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27 viewBox=%270 0 12 8%27><path d=%27M1 1l5 5 5-5%27 stroke=%27%23000%27 stroke-width=%272%27 fill=%27none%27 stroke-linecap=%27round%27/></svg>");background-repeat:no-repeat;background-position:right 14px center;}
+body.eink ::placeholder{color:#555;opacity:1;font-style:italic;}
+/* El filo que confirma el toque, blanco tambien en estos botones negros. */
+body.eink .vc.k-M:active,body.eink .vc.k-W:active,body.eink .vc.k-T:active,body.eink .vc.k-RV:active,
+body.eink .dnv-band:active,body.eink #welcome .w-p:active,body.eink #guestHead .gh-acct:not(.gh-in):active,
+body.eink #drawBar button.p:active,body.eink #pbCancel:active,body.eink #updateBar button:active,
+body.eink #toast .undo:active,body.eink .pin-pop .pp-log:active{outline-color:#fff;}
+/* Arrastrar una hoja la mueve punto por punto desde JavaScript: un rastro de
+   orillas. Sin agarradera no hay arrastre; la X y tocar afuera siguen cerrando. */
+body.eink .sheet .grab{display:none;}
+body.eink .sheet-hd{padding-top:14px;}
+/* El circulo de precision no es un limite de territorio. */
+body.eink .leaflet-overlay-pane path.me-acc{stroke-width:1;stroke-dasharray:1 5;}
+/* Un error ya no es rojo: que al menos pese. */
+body.eink [id$="Err"]{font-weight:700;}
 </style>
 </head>
 <body>
+<!-- La pantalla de tinta ya escogida: se pone antes de pintar nada. El guion
+     grande va al final y llegaria tarde: la tableta pintaria primero a color
+     y luego repintaria todo, con su fantasma. En un telefono lee una clave y
+     no hace nada. -->
+<script>try{if(localStorage.getItem("tm_tinta")==="1")document.body.classList.add("eink");}catch(e){}</script>
 <div id="app">
 
   <header id="topbar">
@@ -1182,6 +1379,12 @@ body.drawing .house-pin{pointer-events:none;}
               <span class="row-s" id="geoSub">Revisando…</span></span>
               <span class="row-act">›</span>
             </button>
+            <button class="row" id="rowEink" style="display:none">
+              <span class="row-ico">📄</span>
+              <span class="row-txt"><span class="row-t">Pantalla de tinta</span>
+              <span class="row-s">Para tabletas de tinta electrónica: blanco y negro, sin animaciones</span></span>
+              <span class="row-act" id="einkState"></span>
+            </button>
             <button class="row" id="rowSimple">
               <span class="row-ico">🙂</span>
               <span class="row-txt"><span class="row-t">Versión sencilla</span>
@@ -1336,7 +1539,71 @@ body.drawing .house-pin{pointer-events:none;}
 
 /* ═══ CONFIG ═══ */
 var API="https://territory-manager-silk.vercel.app/api/territory";
-var APP_VERSION="2.38.0";
+var APP_VERSION="2.39.0";
+
+/* ── pantalla de tinta electronica ─────────────────────────────────────
+   Una pagina no puede saber que esta en tinta electronica: la tableta le
+   presenta al navegador una pantalla de color normal. Lo que manda es el
+   ajuste de Opciones; la adivinanza de abajo solo vale mientras nadie haya
+   escogido. */
+var EINK_KEY="tm_tinta";   // "1" encendida, "0" apagada, nada = adivinar
+function einkPref(){try{return localStorage.getItem(EINK_KEY);}catch(e){return null;}}
+/* Angosta a proposito. Buscar "BOOX", "ONYX" o "Max 3" tambien atrapa un
+   Xiaomi "Mi Max 3" y pondria un TELEFONO en blanco y negro. Solo vale el
+   nombre exacto del aparato tal como va en el agente de usuario. */
+function einkModel(){return /;\s*Max3(\s+Build\/|\))/.test(navigator.userAgent||"");}
+function einkGuess(){
+  try{
+    if(window.matchMedia&&(window.matchMedia("(monochrome)").matches||
+       window.matchMedia("(update:slow)").matches))return true;
+  }catch(e){}
+  return einkModel();
+}
+// ?tinta=1 o ?tinta=0 en la direccion: la puerta que no depende de adivinar.
+/* Se CONSUME: una vez guardada se quita de la direccion. Si se quedara, apagar
+   el modo desde Opciones no serviria — la recarga la volveria a leer y lo
+   encenderia otra vez. Si NO se pudo guardar, se queda y vale para esta
+   carga: la puerta tiene que abrir aunque el navegador no deje guardar. */
+var einkUrl=(function(){
+  var q=/[?&]tinta=([01])(?:&|$)/.exec(location.search);
+  if(!q)return null;
+  try{localStorage.setItem(EINK_KEY,q[1]);}catch(e){}
+  if(einkPref()!==q[1])return q[1];
+  try{
+    var resto=location.search.replace(/([?&])tinta=[01](&|$)/,function(m,a,b){return b?a:"";});
+    history.replaceState(null,"",location.pathname+resto+location.hash);
+  }catch(e){}
+  return q[1];
+})();
+/* Ninguna adivinanza vale en un telefono: un iPhone con el filtro de grises
+   de accesibilidad se declara monocromatico, y existe un telefono que se
+   llama, tal cual, "Max3". En un telefono solo vale lo escogido a mano. */
+var einkBig=Math.min(screen.width,screen.height)>=600;
+var eink=einkUrl!==null?einkUrl==="1":(einkPref()==="1"||(einkPref()===null&&einkBig&&einkGuess()));
+/* El aparato no cambia, asi que se guarda: la proxima carga nace ya en blanco
+   y negro (el guion al principio de <body>) en vez de pintarse primero a
+   color. Un filtro de grises si cambia, y ese no se guarda. */
+if(eink&&einkBig&&einkPref()===null&&einkModel()){try{localStorage.setItem(EINK_KEY,"1");}catch(e){}}
+/* toggle, no add: el guion del principio de <body> pudo haber puesto la clase
+   por lo guardado, y ?tinta=0 acaba de decir que no. */
+document.body.classList.toggle("eink",eink);
+/* Chrome moderno ya no dice el modelo en el agente de usuario; hay que
+   pedirselo. Si resulta ser la tableta, se guarda el ajuste y se recarga —
+   una sola vez: si el guardado no queda, sin la comprobacion recargaria sin
+   fin. */
+if(!eink&&einkBig&&einkPref()===null&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+  navigator.userAgentData.getHighEntropyValues(["model"]).then(function(d){
+    if(!d||d.model!=="Max3")return;
+    try{localStorage.setItem(EINK_KEY,"1");}catch(e){return;}
+    if(einkPref()!=="1")return;
+    location.reload();
+  }).catch(function(){});
+}
+function toggleEink(){
+  try{localStorage.setItem(EINK_KEY,eink?"0":"1");}catch(e){toast("No se pudo guardar",true);return;}
+  if(einkPref()!==(eink?"0":"1")){toast("No se pudo guardar",true);return;}
+  location.reload();   // el mapa lee esto una sola vez, al crearse
+}
 
 /* ═══════════════════════════════════════════════════════════════════════
    OFFLINE DATA LAYER
@@ -3201,7 +3468,8 @@ function miniMapHTML(d){
     d.pts.map(function(q){
       var p=f.px(q.lat,q.lng), xy='cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.6"';
       // La No visitar, del mismo color que en la lista.
-      return q.s==="dnv"?'<circle class="tc-dnv" '+xy+'/>':'<circle '+xy+' fill="'+pinColor(q.s)+'"/>';
+      return q.s==="dnv"?'<circle class="tc-dnv" '+xy+'/>'
+        :'<circle class="tc-s-'+q.s+'" '+xy+' fill="'+pinColor(q.s)+'"/>';
     }).join("")+
   '</svg>';
 }
@@ -3441,6 +3709,16 @@ function generateNotesPDF(){
 }
 $("#rowMyRV").addEventListener("click",generateNotesPDF);
 $("#rowSimple").addEventListener("click",toggleSimple);
+/* El renglon de tinta solo se ofrece en pantallas grandes: en los telefonos
+   no aparece nada nuevo (un plegable abierto cuenta como pantalla grande,
+   igual que para isTablet). Y si el modo ya esta encendido se ve siempre,
+   para poder apagarlo. */
+(function(){
+  var re=$("#rowEink");if(!re)return;
+  if(eink||Math.min(screen.width,screen.height)>=600)re.style.display="";
+  re.addEventListener("click",toggleEink);
+  $("#einkState").textContent=eink?"Encendida":"Apagada";
+})();
 $("#rowMapDl").addEventListener("click",mapDlMenu);
 $("#rowGeo").addEventListener("click",locateHouses);
 $("#rowNav").addEventListener("click",navMenu);
@@ -3489,9 +3767,12 @@ $("#pBody").addEventListener("click",function(e){
 /* ═══ MAP ═══ */
 function pinColor(s){return{recent:"#12805C",due:"#B54708",overdue:"#B42318",never:"#6B7488"}[s]||"#6B7488";}
 function pinIcon(h){
-  var c=pinColor(visitStatus(h.HouseLastVisitDate));
+  var st=visitStatus(h.HouseLastVisitDate), c=pinColor(st);
   var rv=isRV(h);
-  return L.divIcon({className:"house-pin",iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-14],
+  /* p-<estado> y p-rv: en tinta electronica los cuatro colores salen del mismo
+     gris, y el estado se dice con la forma. Ninguna regla fuera del bloque de
+     tinta toca estas clases. */
+  return L.divIcon({className:"house-pin"+" p-"+st+(rv?" p-rv":""),iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-14],
     html:'<div style="width:22px;height:22px;border-radius:50%;background:'+c+
       ';border:3px solid '+(rv?"#6941C6":"#fff")+';box-shadow:0 2px 8px rgba(0,0,0,.45)"></div>'});
 }
@@ -3507,7 +3788,21 @@ function initMap(){
   /* El credito a OpenStreetMap. Los mosaicos ya lo pedian, y ahora ademas se
      usan sus datos de direcciones para ubicar las casas: es obligacion de la
      licencia y se cumple. */
-  map=L.map("map",{zoomControl:false,attributionControl:false}).setView([35.4873,-120.6700],14);
+  var mo={zoomControl:false,attributionControl:false};
+  /* En tinta electronica cada cuadro de una animacion es un repintado a medias
+     y deja su fantasma. Leaflet anima desde JavaScript, asi que el CSS no lo
+     para: se apaga aqui, al crear el mapa — por eso cambiar el ajuste recarga. */
+  if(eink){
+    mo.fadeAnimation=false;mo.zoomAnimation=false;mo.markerZoomAnimation=false;
+    mo.inertia=false;mo.bounceAtZoomLimits=false;
+  }
+  map=L.map("map",mo).setView([35.4873,-120.6700],14);
+  /* No hay una opcion para "no deslices": setView, fitBounds y el encuadre de
+     un globo acaban todos en panBy, asi que basta con este. */
+  if(eink){
+    var panBy0=map.panBy;
+    map.panBy=function(o,opt){opt=opt||{};opt.animate=false;return panBy0.call(this,o,opt);};
+  }
   L.control.attribution({position:"bottomright",prefix:false})
     .addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>')
     .addTo(map);
@@ -3520,7 +3815,9 @@ function initMap(){
      de "lo que ya se ha visto" nunca guardo nada, y sin señal solo salia lo
      descargado a proposito. Es seguro: la descarga usa mode:"cors", asi que lo
      guardado no es opaco y una peticion cors lo puede usar. */
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,crossOrigin:true}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,crossOrigin:true,
+    // true es lo que Leaflet hace de fabrica: en un telefono no cambia nada.
+    updateWhenZooming:!eink}).addTo(map);
   L.control.zoom({position:"topright"}).addTo(map);
   /* Un doble clic manda click, click, dblclick: esto corria dos veces y
      dejaba dos vertices encimados, que no se ven hasta que la figura sale con
@@ -4000,6 +4297,9 @@ function drawBounds(){
       fillColor:terrColor(t.name),
       fillOpacity:guia?0:(active?.08:.03),
       interactive:false,
+      /* El territorio de contexto se distinguia por un color mas apagado; en
+         tinta, por una linea de puntos. Sin el modo, esta clase no hace nada. */
+      className:(guia||active)?null:"terr-ctx",
     }).addTo(map);
     g.bindTooltip(t.name,{permanent:true,direction:"center",className:"terr-label"});
     boundLayers[t.name]=g;
@@ -4542,24 +4842,42 @@ function saveBounds(){
 /* Own position, live. watchPosition only runs while the Map tab is showing —
    a GPS watch left running in the background is the fastest way to flatten a
    phone battery mid-territory. */
-var meWatch=null,meMarker=null,meAccuracy=null;
+var meWatch=null,meMarker=null,meAccuracy=null,meLast=0,mePend=null,meTimer=null;
 function startMeWatch(){
   if(meWatch!==null||!navigator.geolocation||!mapReady)return;
-  meWatch=navigator.geolocation.watchPosition(function(p){
+  var pinta=function(p){
     var lat=p.coords.latitude,lng=p.coords.longitude,acc=p.coords.accuracy||0;
+    meLast=Date.now();
     if(!meMarker){
       meAccuracy=L.circle([lat,lng],{radius:acc,color:"#2563EB",weight:1,
-        fillColor:"#2563EB",fillOpacity:.12,interactive:false}).addTo(map);
+        fillColor:"#2563EB",fillOpacity:.12,interactive:false,className:"me-acc"}).addTo(map);
       meMarker=L.circleMarker([lat,lng],{radius:8,color:"#fff",weight:3,
-        fillColor:"#2563EB",fillOpacity:1,interactive:false}).addTo(map);
+        fillColor:"#2563EB",fillOpacity:1,interactive:false,className:"me-dot"}).addTo(map);
       map.setView([lat,lng],Math.max(map.getZoom(),16));
     }else{
       meMarker.setLatLng([lat,lng]);
       meAccuracy.setLatLng([lat,lng]).setRadius(acc);
     }
+  };
+  meWatch=navigator.geolocation.watchPosition(function(p){
+    /* En tinta, cada lectura movia el punto y dejaba su rastro: basta con
+       pintar una cada diez segundos. La que llega antes NO se tira, se guarda
+       y se pinta al cumplirse el plazo: la primera suele ser burda y la buena
+       llega un segundo despues — y una tableta quieta puede no recibir otra. */
+    var falta=10000-(Date.now()-meLast);
+    if(eink&&meMarker&&falta>0){
+      mePend=p;
+      if(!meTimer)meTimer=setTimeout(function(){meTimer=null;var q=mePend;mePend=null;if(q)pinta(q);},falta);
+      return;
+    }
+    if(meTimer){clearTimeout(meTimer);meTimer=null;}
+    mePend=null;
+    pinta(p);
   },function(){},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 function stopMeWatch(){
+  if(meTimer){clearTimeout(meTimer);meTimer=null;}
+  mePend=null;
   if(meWatch===null)return;
   navigator.geolocation.clearWatch(meWatch);meWatch=null;
 }
@@ -6378,11 +6696,17 @@ function drawMates(r){
   var seen={};
   (r.people||[]).forEach(function(p){
     seen[p.userId]=1;
+    var m=mateMarkers[p.userId];
+    /* Cada doce segundos se rehacia el icono de cada persona aunque no hubiera
+       cambiado nada. Se dibuja igual, pero en tinta cada rehecho es un
+       parpadeo. Si el nombre es el mismo, solo se mueve. */
+    if(m&&m._tmName===p.name){m.setLatLng([p.lat,p.lng]);return;}
     var icon=L.divIcon({className:"",iconSize:[26,40],iconAnchor:[13,13],
       html:'<div class="mate-pin"><div class="mp-dot">'+esc(initials(p.name))+'</div>'+
            '<div class="mp-name">'+esc(String(p.name).split(" ")[0])+'</div></div>'});
-    if(mateMarkers[p.userId])mateMarkers[p.userId].setLatLng([p.lat,p.lng]).setIcon(icon);
-    else mateMarkers[p.userId]=L.marker([p.lat,p.lng],{icon:icon,zIndexOffset:500}).addTo(map);
+    if(m)m.setLatLng([p.lat,p.lng]).setIcon(icon);
+    else m=mateMarkers[p.userId]=L.marker([p.lat,p.lng],{icon:icon,zIndexOffset:500}).addTo(map);
+    m._tmName=p.name;
   });
   Object.keys(mateMarkers).forEach(function(k){
     if(!seen[k]){map.removeLayer(mateMarkers[k]);delete mateMarkers[k];}
