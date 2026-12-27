@@ -335,6 +335,15 @@
         TM.nights = body.nights; return json({ ok: true, nights: body.nights });
       case 'getPresence': case 'fieldPoll':
         return json({ ok: true, people: [], clips: [] });
+      /* La hoja de notas: una sola, en memoria, por carga de pagina. */
+      case 'getSheet':
+        return json({ ok: true, sheet: TM.sheet || { text: '', updatedAt: '', updatedName: '' } });
+      case 'setSheet':
+        if (AS !== 'admin') return json({ error: 'Solo los administradores' }, 403);
+        if (TM.sheet && typeof body.base === 'string' && !body.force && TM.sheet.updatedAt !== body.base)
+          return json({ error: 'Alguien guardó otra versión de la hoja mientras editabas', conflict: true, sheet: TM.sheet }, 409);
+        TM.sheet = { text: String(body.text || ''), updatedAt: new Date().toISOString(), updatedName: USER.name };
+        return json({ ok: true, sheet: TM.sheet });
       default:
         return json({ ok: true });
     }

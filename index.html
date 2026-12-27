@@ -874,6 +874,45 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
   body.tablet .sheet.wide{width:calc(100vw - 48px);max-width:960px;}
   body.tablet .sheet.wide .tcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
 }
+/* ══ HOJA DE NOTAS ════════════════════════════════════════════════════
+   El tema biblico que se analiza antes de salir. Se lee de pie o en la
+   tableta, de lejos: letra grande, renglones cortos, y lo que importa —los
+   titulos, las negritas del articulo y las citas— resaltado. */
+/* El tamaño se declara en la hoja y se hereda: A+ y A− lo cambian ahi. Si se
+   declarara en .hj-doc, le ganaria al heredado y los botones no harian nada. */
+#sh-hoja{--hj-f:17px;}
+.hj-doc{font-size:var(--hj-f,17px);line-height:1.55;max-width:72ch;margin:0 auto;
+  word-break:break-word;overflow-wrap:anywhere;}
+.hj-doc h2{font-size:1.35em;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:.2em 0 .6em;}
+.hj-doc h3{font-size:1.12em;font-weight:800;line-height:1.25;margin:1.1em 0 .4em;color:var(--brand);}
+.hj-doc h4{font-size:1em;font-weight:800;margin:1em 0 .3em;}
+.hj-doc p{margin:0 0 .85em;}
+.hj-doc ul{margin:0 0 .85em;padding-left:1.3em;}
+.hj-doc li{margin:0 0 .3em;}
+.hj-doc b{font-weight:800;}
+.hj-doc .hj-ref{font-weight:700;color:var(--brand);white-space:nowrap;}
+/* El numero de parrafo o de versiculo: chico y arriba, como en la revista. */
+.hj-doc sup{font-size:.62em;font-weight:750;color:var(--text-3);line-height:0;vertical-align:.5em;margin-right:.15em;}
+/* Un texto biblico citado entero: con su margen, para distinguirlo del articulo. */
+.hj-doc .hj-cita{padding-left:.9em;border-left:3px solid var(--border-strong);}
+.hj-empty{text-align:center;color:var(--text-3);padding:40px 12px;font-size:15px;line-height:1.5;}
+.hj-edit{display:flex;flex-direction:column;gap:14px;}
+.hj-pane{min-width:0;}
+.hj-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.hj-tools button{min-height:38px;padding:0 12px;border-radius:var(--r-full);background:var(--surface-2);
+  border:1px solid var(--border);font-size:13.5px;font-weight:650;color:var(--text-2);}
+#hjText{width:100%;min-height:46vh;padding:12px 13px;border:1px solid var(--border);
+  border-radius:var(--r-md);background:var(--surface-2);font-size:15px;line-height:1.5;
+  resize:vertical;font-family:inherit;}
+#hjText:focus{border-color:var(--brand);background:var(--surface);outline:none;}
+.hj-help{font-size:12.5px;color:var(--text-3);margin-top:8px;line-height:1.45;}
+.hj-help code{font-family:inherit;font-weight:750;color:var(--text-2);}
+/* En el telefono y la tableta no cabe la vista previa al lado: se edita y se
+   mira con "Guardar". De 1024 en adelante va a la derecha. */
+.hj-prev{display:none;}
+.hj-ft-a{flex:0 0 auto;min-width:56px;padding:0 14px;font-size:15px;}
+.hj-ft-a[disabled]{opacity:.35;}
+
 /* ══ ESCRITORIO ═══════════════════════════════════════════════════════
    Desde 1024px la app deja de fingir que es un telefono. */
 @media (min-width:1024px){
@@ -963,6 +1002,11 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
      tres o cuatro de un vistazo, que es como se escoge entre varios. */
   .sheet.wide{max-width:960px;width:calc(100vw - 300px);}
   .sheet.wide .tcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
+  /* La hoja de notas se escribe en la computadora: el texto a la izquierda y,
+     al lado, como va a verse en la tableta. */
+  .hj-edit{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  .hj-prev{display:block;}
+  #hjText{min-height:56vh;}
 
   /* El boton de agregar se queda en la columna de la lista, no encima del
      mapa. */
@@ -1214,6 +1258,13 @@ body.eink .sheet-hd{padding-top:14px;}
 body.eink .leaflet-overlay-pane path.me-acc{stroke-width:1;stroke-dasharray:1 5;}
 /* Un error ya no es rojo: que al menos pese. */
 body.eink [id$="Err"]{font-weight:700;}
+
+/* 10 · La hoja de notas: lo que resaltaba por color resalta por subrayado. */
+body.eink .hj-doc .hj-ref{text-decoration:underline;}
+body.eink .hj-doc h3{text-decoration:underline;}
+body.eink .hj-doc .hj-cita{border-left-width:4px;}
+body.eink .hj-tools button{border:2px solid #000;}
+body.eink .hj-ft-a[disabled]{opacity:1;border:2px dashed #000;color:#000;}
 </style>
 </head>
 <body>
@@ -1543,13 +1594,42 @@ body.eink [id$="Err"]{font-weight:700;}
   <div class="sheet-bd" id="pBody" style="padding:8px 12px 20px"></div>
 </div>
 
+<div class="sheet wide" id="sh-hoja">
+  <div class="grab" data-drag></div>
+  <div class="sheet-hd"><div class="st"><div class="sheet-t">Hoja de notas</div>
+    <div class="sheet-s" id="hjSub"></div></div>
+    <button class="x-btn" data-close>✕</button></div>
+  <div class="sheet-bd" id="hjBody">
+    <div id="hjRead" class="hj-doc"></div>
+    <div id="hjEdit" class="hj-edit" style="display:none">
+      <div class="hj-pane">
+        <div class="hj-tools">
+          <button type="button" data-hj="h1">Título</button>
+          <button type="button" data-hj="h2">Subtítulo</button>
+          <button type="button" data-hj="b"><b>Negrita</b></button>
+          <button type="button" data-hj="li">Lista</button>
+          <button type="button" data-hj="ord">Ordenar</button>
+        </div>
+        <textarea id="hjText" spellcheck="false" placeholder="Pega aquí el artículo y los textos bíblicos…"></textarea>
+        <div class="hj-help">Pega el artículo tal cual: los títulos y las negritas se conservan.
+          Un renglón que empieza con <code>#</code> es un título; <code>**así**</code> es negrita;
+          <code>-</code> hace una lista. <b>Ordenar</b> pone en negrita las citas que van al inicio
+          del renglón, como <code>(Juan 17:17)</code>, y convierte <code>Párrafo 2</code> en subtítulo.</div>
+        <div id="hjErr" style="color:var(--bad);font-size:13.5px;margin-top:8px"></div>
+      </div>
+      <div class="hj-pane hj-prev"><div class="lbl" style="margin-top:0">Así se ve</div><div id="hjPreview" class="hj-doc"></div></div>
+    </div>
+  </div>
+  <div class="sheet-ft" id="hjFt"></div>
+</div>
+
 <script>
 (function(){
 "use strict";
 
 /* ═══ CONFIG ═══ */
 var API="https://territory-manager-silk.vercel.app/api/territory";
-var APP_VERSION="2.39.1";
+var APP_VERSION="2.40.0";
 
 /* ── pantalla de tinta electronica ─────────────────────────────────────
    Una pagina no puede saber que esta en tinta electronica: la tableta le
@@ -5379,6 +5459,7 @@ function signOut(silent){
      volvia a entrar sin recargar ya no veia las tarjetas, y la siguiente
      persona heredaba el territorio de la anterior. */
   forgetTerr();terrFilter="all";entryPickDone=false;
+  hojaForget();
   scope={kind:"unknown",territories:[],owned:[],canCreate:true,canDelete:true,
     canHandOut:true,empty:false,reason:"",at:0};
   Promise.all([idb.clear(S_MIRROR),idb.clear(S_PENDING)]).catch(function(){});
@@ -5472,6 +5553,11 @@ function renderTeamCard(){
       '<span class="row-s">'+esc(me.email||me.phone||"Sesión iniciada")+
       (me.role==="admin"?" · Admin":"")+'</span></span></div>'+
     myNumbersRow()+
+    (me.role==="admin"?
+      '<button class="row" id="tmHoja"><span class="row-ico">\u{1F4DD}</span>'+
+        '<span class="row-txt"><span class="row-t">Hoja de notas</span>'+
+        '<span class="row-s">El tema bíblico de la salida: pégalo aquí y léelo en cualquier aparato</span></span>'+
+        '<span class="row-act">›</span></button>':"")+
     '<button class="row" id="tmAssign"><span class="row-ico">\u{1F465}</span>'+
       '<span class="row-txt"><span class="row-t">Quién trabaja este territorio</span>'+
       '<span class="row-s">Comparte un territorio con otros</span></span>'+
@@ -5515,6 +5601,7 @@ function renderTeamCard(){
   $("#tmHeld").addEventListener("click",openHeld);
   var dv=$("#tmDNV");if(dv)dv.addEventListener("click",openDNVList);
   var tl=$("#tmTerrLog");if(tl)tl.addEventListener("click",openTerrLog);
+  var hj=$("#tmHoja");if(hj)hj.addEventListener("click",openHoja);
   $("#tmAssign").style.display=scope.canHandOut?"":"none";
   $("#tmHeld").style.display=(scope.canHandOut||heldTotal()>0)?"":"none";
   var pe=$("#tmPeople");if(pe)pe.addEventListener("click",openAdmin);
@@ -5686,6 +5773,339 @@ function openChangePassword(){
   });
   openSheet("#sh-pick");
 }
+
+/* ═══ HOJA DE NOTAS ═══
+   Antes de salir a predicar se analiza juntos un tema biblico de alguna de
+   nuestras publicaciones. El administrador pega aqui el articulo y los textos
+   que se van a leer; se pega en la computadora y se lee en la tableta, porque
+   la hoja vive en el servidor y se abre en cualquier aparato con cuenta.
+
+   Lo que se guarda es TEXTO con un formato ligero, nunca HTML: la hoja se
+   dibuja en la pantalla de todos los que la abran, y un HTML guardado tal
+   cual seria codigo ajeno corriendo en cada aparato. Se escapa todo y despues
+   se reconocen cuatro cosas:
+     "# Titulo"        un titulo (## y ### son mas chicos)
+     "**asi**"         negrita        "_asi_"  cursiva
+     "- punto"         una lista
+     "Juan 17:17"      una cita, resaltada donde quiera que aparezca
+   Y en un renglon que empieza con una cita entre parentesis —un texto biblico
+   copiado entero— los numeros de versiculo que siguen a la cita salen chicos
+   y arriba, como en la Biblia. Solo ESOS numeros: un "40 dias" en medio del
+   versiculo no es un versiculo. */
+var HOJA_KEY="tm_hoja", HOJA_DRAFT="tm_hoja_draft", HOJA_FONT="tm_hoja_font", HOJA_MAX=40000;
+var HOJA_TAM=[15,17,19,22,26];
+var hoja={text:"",updatedAt:"",updatedName:""}, hojaEditing=false, hojaDraftT=null;
+/* La hoja sobre la que se esta editando, y el aviso que no debe borrarse. */
+var hojaBase="", hojaNota="";
+/* Una cita: "2 Tim. 3:16", "Juan 17:17", "Luc. 4:16-21; 24:44-46", "Juan 10:16, 27".
+   Solo con nombre de libro —abreviado como en la Traduccion del Nuevo Mundo o
+   entero—: sin la lista, "Salimos 10:30" tambien era una cita. */
+var HOJA_LIBROS="(?:[1-3]\\s?)?(?:Gén(?:esis)?|Éx(?:odo)?|Lev(?:ítico)?|Núm(?:eros)?|Deut(?:eronomio)?|Jos(?:ué)?|Juec(?:es)?|Rut|Sam(?:uel)?|Rey(?:es)?|Crón(?:icas)?|Esd(?:ras)?|Neh(?:emías)?|Est(?:er)?|Job|Sal(?:mos?)?|Prov(?:erbios)?|Ecl(?:esiastés)?|Cant(?:ar de los Cantares)?|Is(?:aías)?|Jer(?:emías)?|Lam(?:entaciones)?|Ezeq(?:uiel)?|Dan(?:iel)?|Os(?:eas)?|Joel|Amós|Abd(?:ías)?|Jon(?:ás)?|Miq(?:ueas)?|Nah(?:úm)?|Hab(?:acuc)?|Sof(?:onías)?|Ageo|Zac(?:arías)?|Mal(?:aquías)?|Mat(?:eo)?|Mar(?:cos)?|Luc(?:as)?|Juan|Hech(?:os)?|Rom(?:anos)?|Cor(?:intios)?|Gál(?:atas)?|Efes(?:ios)?|Filip(?:enses)?|Col(?:osenses)?|Tes(?:alonicenses)?|Tim(?:oteo)?|Tito|Filem(?:ón)?|Heb(?:reos)?|Sant(?:iago)?|Ped(?:ro)?|Jud(?:as)?|Rev(?:elación)?|Apoc(?:alipsis)?)\\.?";
+var HOJA_VERS="\\d{1,3}:\\d{1,3}(?:\\s?[-–]\\s?\\d{1,3})?(?:,\\s?\\d{1,3}(?:\\s?[-–]\\s?\\d{1,3})?)*";
+var HOJA_REF=new RegExp(HOJA_LIBROS+"\\s"+HOJA_VERS+"(?:;\\s?"+HOJA_VERS+")*","g");
+var HOJA_REF_SOLA=new RegExp("^"+HOJA_LIBROS+"\\s"+HOJA_VERS+"$");
+
+function hojaInline(s){
+  var t=esc(s);
+  t=t.replace(/\*\*([^*\n]+?)\*\*/g,"<b>$1</b>");
+  t=t.replace(/(^|[\s(“«¿¡])_([^_\n]+?)_(?=[\s.,;:)!?”»]|$)/g,"$1<i>$2</i>");
+  return t.replace(HOJA_REF,'<span class="hj-ref">$&</span>');
+}
+/* Los versiculos que vienen DESPUES del primero de la cita: "Lucas 4:16-21"
+   trae el 17 al 21; "Juan 10:16, 27" trae el 27; "Juan 17:17" ninguno. */
+function hojaVersiculos(ref){
+  var m=/:(.*)$/.exec(String(ref||""));if(!m)return[];
+  var out=[];
+  m[1].split(",").forEach(function(seg,i){
+    var r=/^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?$/.exec(seg.trim());if(!r)return;
+    var a=+r[1],b=r[2]?+r[2]:a;
+    for(var v=(i===0?a+1:a);v<=b;v++)out.push(v);
+  });
+  return out;
+}
+function hojaHTML(text){
+  var out=[],lista=[];
+  var cierra=function(){if(lista.length){out.push("<ul>"+lista.join("")+"</ul>");lista=[];}};
+  String(text||"").replace(/\r\n?/g,"\n").split("\n").forEach(function(raw){
+    /* Recorte a mano: /\s+$/ retrocede en O(n²) con una racha de espacios, y
+       una hoja asi congelaba el aparato de todos al abrirla. */
+    var e=raw.length;while(e>0&&/\s/.test(raw.charAt(e-1)))e--;
+    var l=raw.slice(0,e);
+    if(!l.trim()){cierra();return;}
+    var m;
+    if((m=/^(#{1,3})\s+(.*)$/.exec(l))){cierra();var n=m[1].length+1;out.push("<h"+n+">"+hojaInline(m[2])+"</h"+n+">");return;}
+    if((m=/^[-•*]\s+(.*)$/.exec(l))){lista.push("<li>"+hojaInline(m[1])+"</li>");return;}
+    cierra();
+    var ref=/^\**\(([^()]{3,60})\)/.exec(l);
+    var vers=ref&&HOJA_REF_SOLA.test(ref[1])?hojaVersiculos(ref[1]):[];
+    var h=hojaInline(l);
+    /* El numero de parrafo del articulo: "1 En un mundo que suele…". */
+    h=h.replace(/^(\d{1,3})\s(?=(?:<[bi]>)?(?:[A-ZÁÉÍÓÚÑ“«¿¡]|&quot;))/,"<sup>$1</sup> ");
+    if(vers.length){
+      var k=0;
+      h=h.replace(/(\s)(\d{1,3})(?=\s)/g,function(m0,sp,n){
+        if(k<vers.length&&+n===vers[k]){k++;return sp+"<sup>"+n+"</sup>";}
+        return m0;
+      });
+    }
+    out.push("<p"+(vers.length||(ref&&HOJA_REF_SOLA.test(ref[1]))?' class="hj-cita"':"")+">"+h+"</p>");
+  });
+  cierra();
+  return out.join("");
+}
+/* Lo que se puede ordenar sin preguntar, porque no hay otra manera de leerlo:
+   "Párrafo 2" es un subtitulo, y "(Juan 17:17) Santifícalos…" es una cita en
+   negrita seguida del texto. Se puede repetir sin que cambie nada. */
+function ordenarHoja(text){
+  return String(text||"").replace(/\r\n?/g,"\n").split("\n").map(function(raw){
+    var l=raw.trim();
+    if(!l)return"";
+    if(/^(#|[-•]\s|\*\*\()/.test(l))return l;
+    if(/^p[aá]rrafos?\s+\d+(\s*(?:[-–,]|y)\s*\d+)*\s*:?$/i.test(l))return"## "+l.replace(/\s*:$/,"");
+    var m=/^\(([^()]{3,60})\)\s*(.*)$/.exec(l);
+    if(m&&HOJA_REF_SOLA.test(m[1]))return"**("+m[1]+")**"+(m[2]?" "+m[2]:"");
+    return l;
+  }).join("\n");
+}
+/* Lo pegado desde una pagina —jw.org, la Biblia en linea— llega como HTML.
+   Se convierte al formato ligero recorriendo los nodos: los encabezados a #,
+   las negritas a **, las listas a -, y todo lo demas a texto. Los numeros de
+   parrafo en <sup> quedan como numero al inicio del renglon, que es como los
+   reconoce hojaHTML. Nada de lo pegado llega a la pantalla sin pasar por
+   hojaHTML, que lo escapa. */
+function nodoAHoja(root){
+  var out="";
+  var BLOQUE=/^(P|DIV|H[1-6]|LI|UL|OL|TR|TABLE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|PRE|HR|DD|DT|DL|FIGURE|FIGCAPTION)$/;
+  var SALTA=/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|HEAD|TITLE|META|LINK|SVG|IMG|BUTTON|SELECT|TEXTAREA|INPUT|IFRAME|OBJECT|EMBED|CANVAS|VIDEO|AUDIO)$/;
+  function walk(n){
+    if(n.nodeType===3){out+=String(n.nodeValue||"").replace(/\s+/g," ");return;}
+    if(n.nodeType!==1&&n.nodeType!==9&&n.nodeType!==11)return;
+    var t=String(n.nodeName||"").toUpperCase();
+    if(SALTA.test(t))return;
+    if(t==="BR"){out+="\n";return;}
+    var block=BLOQUE.test(t),m=/^H([1-6])$/.exec(t);
+    if(block)out+="\n";
+    if(m)out+=(m[1]==="1"?"# ":m[1]<="3"?"## ":"### ");
+    if(t==="LI")out+="- ";
+    var negrita=t==="B"||t==="STRONG",cursiva=t==="I"||t==="EM",s0=out.length;
+    var hijos=n.childNodes||[];
+    for(var i=0;i<hijos.length;i++)walk(hijos[i]);
+    if(negrita||cursiva){
+      var inner=out.slice(s0);out=out.slice(0,s0);
+      var lead=/^\s/.test(inner)?" ":"",trail=/\s$/.test(inner)?" ":"",mk=negrita?"**":"_";
+      inner=inner.trim();
+      out+=inner?lead+mk+inner+mk+trail:(lead||trail);
+    }
+    if(block)out+="\n";
+  }
+  walk(root);
+  /* Cada <li> es un bloque y deja renglones vacios entre punto y punto; un
+     renglon vacio corta la lista al dibujarla, asi que entre puntos no van. */
+  var lines=out.split("\n").map(function(l){return l.replace(/\s+/g," ").trim();}),res=[];
+  for(var i=0;i<lines.length;i++){
+    if(!lines[i]){
+      var prev=res.length?res[res.length-1]:"",next=lines[i+1]||"";
+      if(/^- /.test(prev)&&/^- /.test(next))continue;
+    }
+    res.push(lines[i]);
+  }
+  return res.join("\n").replace(/\n{3,}/g,"\n\n").replace(/^\n+|\n+$/g,"");
+}
+function htmlAHoja(html){
+  try{return nodoAHoja(new DOMParser().parseFromString(String(html||""),"text/html").body);}
+  catch(e){return"";}
+}
+
+function hojaCache(){try{var j=JSON.parse(localStorage.getItem(HOJA_KEY)||"null");return j&&typeof j.text==="string"?j:null;}catch(e){return null;}}
+function hojaRemember(h){try{localStorage.setItem(HOJA_KEY,JSON.stringify({text:h.text||"",updatedAt:h.updatedAt||"",updatedName:h.updatedName||""}));}catch(e){}}
+function hojaDraft(){try{return localStorage.getItem(HOJA_DRAFT);}catch(e){return null;}}
+function hojaDraftSet(v){try{v===null?localStorage.removeItem(HOJA_DRAFT):localStorage.setItem(HOJA_DRAFT,v);}catch(e){}}
+function hojaForget(){hoja={text:"",updatedAt:"",updatedName:""};try{localStorage.removeItem(HOJA_KEY);localStorage.removeItem(HOJA_DRAFT);}catch(e){}}
+
+/* El tamaño de letra es de este aparato, no de la hoja: en la tableta se lee
+   de lejos y en el telefono no. */
+function hojaFont(delta){
+  var i=1;
+  try{i=parseInt(localStorage.getItem(HOJA_FONT),10);}catch(e){}
+  if(isNaN(i))i=(isTablet||window.matchMedia("(min-width:1024px)").matches)?2:1;
+  i=Math.max(0,Math.min(HOJA_TAM.length-1,i+(delta||0)));
+  try{localStorage.setItem(HOJA_FONT,String(i));}catch(e){}
+  $("#sh-hoja").style.setProperty("--hj-f",HOJA_TAM[i]+"px");
+  var a=$("#hjMenos"),b=$("#hjMas");
+  if(a)a.disabled=i===0;if(b)b.disabled=i===HOJA_TAM.length-1;
+}
+function hojaSub(extra){
+  var s;
+  if(hojaEditing)s="Editando · "+$("#hjText").value.length.toLocaleString("es")+" letras"+(hojaNota?" · "+hojaNota:"");
+  else if(!hoja.text)s="Todavía no hay nada escrito";
+  else{
+    /* La fecha completa, no solo el dia en UTC: guardada a las 8 de la noche
+       en California, fmtDayShort la diria del dia siguiente. */
+    var d=new Date(hoja.updatedAt),dia=isNaN(d)?"":d.getDate()+" "+
+      ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()];
+    s="Guardada"+(dia?" el "+dia:"")+(hoja.updatedName?" por "+hoja.updatedName:"");
+  }
+  $("#hjSub").textContent=extra?s+" · "+extra:s;
+}
+function hojaPreview(){
+  var p=$("#hjPreview");
+  p.innerHTML=hojaHTML($("#hjText").value)||'<div class="hj-empty">Aquí se va a ver lo que escribas</div>';
+}
+function hojaModo(editar,texto){
+  /* Un borrador a medio guardar no debe revivir despues de Guardar o Cancelar. */
+  clearTimeout(hojaDraftT);
+  hojaEditing=!!editar;
+  hojaNota="";
+  $("#hjRead").style.display=editar?"none":"";
+  $("#hjEdit").style.display=editar?"":"none";
+  $("#hjErr").textContent="";
+  if(editar){
+    hojaBase=hoja.updatedAt;
+    $("#hjText").value=typeof texto==="string"?texto:hoja.text;
+    $("#hjFt").innerHTML=
+      '<button class="btn btn-s" id="hjCancel">Cancelar</button>'+
+      '<button class="btn btn-p" id="hjSave">Guardar</button>';
+    $("#hjCancel").addEventListener("click",hojaCancelar);
+    $("#hjSave").addEventListener("click",function(){hojaGuardar(false);});
+    hojaPreview();
+  }else{
+    $("#hjRead").innerHTML=hojaHTML(hoja.text)||
+      '<div class="hj-empty">Todavía no hay nada.<br>Toca <b>Editar</b> y pega el artículo y los textos de hoy.</div>';
+    $("#hjBody").scrollTop=0;
+    $("#hjFt").innerHTML=
+      '<button class="btn btn-s hj-ft-a" id="hjMenos" aria-label="Letra más chica">A−</button>'+
+      '<button class="btn btn-s hj-ft-a" id="hjMas" aria-label="Letra más grande">A+</button>'+
+      (me&&me.role==="admin"?'<button class="btn btn-p" id="hjEditBtn">✏️ Editar</button>':"");
+    $("#hjMenos").addEventListener("click",function(){hojaFont(-1);});
+    $("#hjMas").addEventListener("click",function(){hojaFont(1);});
+    var eb=$("#hjEditBtn");if(eb)eb.addEventListener("click",function(){hojaModo(true);});
+    hojaFont(0);
+  }
+  hojaSub();
+}
+function hojaCancelar(){
+  var v=$("#hjText").value;
+  if(v!==hoja.text&&!confirm("Tienes cambios sin guardar.\n\n¿Descartarlos?"))return;
+  hojaDraftSet(null);
+  hojaModo(false);
+}
+function hojaGuardar(force){
+  var b=$("#hjSave"),v=$("#hjText").value;
+  $("#hjErr").textContent="";
+  if(v.length>HOJA_MAX){$("#hjErr").textContent="La hoja es muy larga: le caben "+HOJA_MAX.toLocaleString("es")+" letras y tiene "+v.length.toLocaleString("es");return;}
+  b.disabled=true;
+  team("setSheet",{text:v,base:hojaBase,force:!!force}).then(function(r){
+    if(r&&r.sheet){hoja=r.sheet;hojaRemember(hoja);}
+    hojaDraftSet(null);
+    hojaModo(false);
+    toast("Hoja guardada ✓");
+  }).catch(function(e){
+    b.disabled=false;
+    /* Alguien guardo desde otro aparato mientras se editaba aqui. */
+    if(e.status===409){
+      if(confirm("Alguien guardó otra versión de la hoja mientras editabas.\n\n¿Reemplazarla con la tuya?"))hojaGuardar(true);
+      return;
+    }
+    /* La sesion termino: team() ya cerro sesion y eso borra el borrador. Se
+       vuelve a guardar, porque lo pegado es trabajo de quien esta aqui. */
+    if(e.status===401){hojaDraftSet(v);$("#hjErr").textContent="Tu sesión terminó: entra otra vez. Lo que pegaste se queda en este aparato.";return;}
+    /* El texto se queda en la caja y en este aparato: lo que se pego no se
+       pierde por un fallo de red. */
+    $("#hjErr").textContent=e.message;
+  });
+}
+function openHoja(){
+  var c=hojaCache();if(c)hoja=c;
+  var d=hojaDraft();
+  if(typeof d==="string")hojaModo(true,d);else hojaModo(false);
+  openSheet("#sh-hoja");
+  team("getSheet",{}).then(function(r){
+    var s=r&&r.sheet;if(!s)return;
+    var cambio=s.updatedAt!==hoja.updatedAt||s.text!==hoja.text;
+    hoja={text:String(s.text||""),updatedAt:String(s.updatedAt||""),updatedName:String(s.updatedName||"")};
+    hojaRemember(hoja);
+    if(hojaEditing){if(cambio)hojaNota="hay una versión más nueva guardada";hojaSub();}
+    else if(cambio)hojaModo(false);
+    else hojaSub();
+  }).catch(function(e){
+    /* Sin respuesta es la red; con respuesta (API vieja, cuenta desactivada)
+       hay que decir lo que contesto. */
+    if(!hojaEditing)hojaSub(c&&e.status===undefined?"sin conexión, es la copia de este aparato":e.message);
+  });
+}
+/* La barra de herramientas trabaja sobre el renglon o la seleccion. */
+function hojaLineas(prefijo){
+  var ta=$("#hjText"),v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  var ini=v.lastIndexOf("\n",a-1)+1,fin=v.indexOf("\n",b);if(fin===-1)fin=v.length;
+  var lines=v.slice(ini,fin).split("\n");
+  /* Los renglones vacios no cuentan ni se tocan: un "# " solo se dibujaria
+     como un "#" suelto. */
+  var llenas=lines.filter(function(l){return l.trim();});
+  var todas=llenas.length>0&&llenas.every(function(l){return l.indexOf(prefijo)===0;});
+  lines=lines.map(function(l){
+    if(!l.trim())return l;
+    var sin=l.replace(/^(#{1,3}\s|[-•]\s)/,"");
+    return todas?sin:prefijo+sin;
+  });
+  var nuevo=lines.join("\n");
+  ta.value=v.slice(0,ini)+nuevo+v.slice(fin);
+  ta.selectionStart=ini;ta.selectionEnd=ini+nuevo.length;
+  ta.focus();
+}
+function hojaNegrita(){
+  var ta=$("#hjText"),v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  var sel=v.slice(a,b);
+  if(!sel){ta.focus();return;}
+  var quitar=/^\*\*([^*]+)\*\*$/.test(sel);
+  /* Al envolver se quitan las marcas de adentro: "**a** y **b**" entero en
+     negrita es "**a y b**", no cuatro asteriscos seguidos. */
+  var nuevo=quitar?sel.slice(2,-2):"**"+sel.replace(/\*\*/g,"")+"**";
+  ta.value=v.slice(0,a)+nuevo+v.slice(b);
+  ta.selectionStart=a;ta.selectionEnd=a+nuevo.length;
+  ta.focus();
+}
+$("#sh-hoja").addEventListener("click",function(e){
+  var b=e.target.closest("[data-hj]");if(!b)return;
+  var k=b.dataset.hj;
+  if(k==="h1")hojaLineas("# ");
+  else if(k==="h2")hojaLineas("## ");
+  else if(k==="li")hojaLineas("- ");
+  else if(k==="b")hojaNegrita();
+  else if(k==="ord"){var ta=$("#hjText");ta.value=ordenarHoja(ta.value);ta.focus();}
+  hojaPreview();hojaSub();hojaDraftSet($("#hjText").value);
+});
+$("#hjText").addEventListener("input",function(){
+  hojaSub();
+  clearTimeout(hojaDraftT);
+  hojaDraftT=setTimeout(function(){hojaPreview();hojaDraftSet($("#hjText").value);},250);
+});
+/* Lo pegado se convierte antes de entrar: del HTML de la pagina al formato
+   ligero, y lo que viene como texto pasa por Ordenar. Si trae varios
+   renglones, va en renglones propios. */
+$("#hjText").addEventListener("paste",function(e){
+  var cd=e.clipboardData;if(!cd)return;
+  var html="",txt="";
+  try{html=cd.getData("text/html");txt=cd.getData("text/plain");}catch(e2){}
+  var ins=html?htmlAHoja(html):"";
+  if(!ins)ins=txt;
+  if(!ins)return;
+  var ta=this,a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
+  var pre=v.slice(0,a),post=v.slice(b);
+  /* Una palabra o frase pegada a media linea se queda tal cual, con sus
+     espacios: Ordenar es para renglones enteros, y recortaba "dijo Jehová que"
+     a "dijoJehováque". */
+  var entero=ins.indexOf("\n")!==-1||!pre||/\n$/.test(pre);
+  if(entero)ins=ordenarHoja(ins);
+  else if(txt&&txt.indexOf("\n")===-1)ins=txt;
+  e.preventDefault();
+  if(ins.indexOf("\n")!==-1){
+    if(pre&&!/\n$/.test(pre))pre+="\n";
+    if(post&&!/^\n/.test(post))post="\n"+post;
+  }
+  ta.value=pre+ins+post;
+  ta.selectionStart=ta.selectionEnd=(pre+ins).length;
+  hojaPreview();hojaSub();hojaDraftSet(ta.value);
+});
 
 /* ═══════════════════════════════════════════════════════════════════════
    RECORDING A VISIT

@@ -16,6 +16,7 @@ const TL = require('./_terrlog');
 const NT = require('./_notes');
 const BD = require('./_bounds');
 const PF = require('./_prefs');
+const HJ = require('./_hoja');
 const { makeStore } = require('./_store');
 // Session tokens are signed and verified in _auth.js, so the territory
 // endpoint validates them with exactly the code that issues them here.
@@ -34,6 +35,7 @@ const TABS = {
   notes: NT.NOTES_TAB,
   bounds: BD.BOUNDS_TAB,
   prefs: PF.PREFS_TAB,
+  hoja: HJ.HOJA_TAB,
   presence: {
     name: 'Presence',
     cols: ['userId','territory','lat','lng','acc','ts'],
@@ -375,6 +377,26 @@ module.exports = async (req, res) => {
       if (!v) return res.status(400).json({ error: 'Escribe el idioma' });
       await ST.writeSetting(store, 'orgLanguage', v, admin.id);
       return res.json({ ok: true, orgLanguage: v });
+    }
+
+    /* ══ LA HOJA DE NOTAS ══
+       La lee cualquiera con cuenta —es el tema que se analiza juntos—, pero
+       la escribe solo un administrador. Un invitado no: tiene unos numeros
+       prestados por una tarde, no es parte del grupo. */
+    if (action === 'getSheet') {
+      await requireUser();
+      const hoja = await HJ.readSheet(store);
+      return res.json({ ok: true, sheet: hoja });
+    }
+
+    if (action === 'setSheet') {
+      const admin = await requireAdmin();
+      if (typeof body.text !== 'string') return res.status(400).json({ error: 'Falta el texto' });
+      const base = typeof body.base === 'string' ? body.base : null;
+      const r = await HJ.setSheet(store, body.text, admin.id, admin.name, nowIso, base, !!body.force);
+      if (r.tooLong) return res.status(413).json({ error: 'La hoja es muy larga: le caben ' + HJ.MAX_LEN + ' letras' });
+      if (r.conflict) return res.status(409).json({ error: 'Alguien guardó otra versión de la hoja mientras editabas', conflict: true, sheet: r.sheet });
+      return res.json({ ok: true, sheet: r.sheet });
     }
 
     if (action === 'setMyMode') {
