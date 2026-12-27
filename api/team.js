@@ -35,7 +35,7 @@ const TABS = {
   notes: NT.NOTES_TAB,
   bounds: BD.BOUNDS_TAB,
   prefs: PF.PREFS_TAB,
-  hoja: HJ.HOJA_TAB,
+  hojas: HJ.HOJAS_TAB,
   presence: {
     name: 'Presence',
     cols: ['userId','territory','lat','lng','acc','ts'],
@@ -379,24 +379,46 @@ module.exports = async (req, res) => {
       return res.json({ ok: true, orgLanguage: v });
     }
 
-    /* ══ LA HOJA DE NOTAS ══
-       La lee cualquiera con cuenta —es el tema que se analiza juntos—, pero
-       la escribe solo un administrador. Un invitado no: tiene unos numeros
+    /* ══ LAS HOJAS DE NOTAS ══
+       Las lee cualquiera con cuenta —es el tema que se analiza juntos—, pero
+       las escribe solo un administrador. Un invitado no: tiene unos numeros
        prestados por una tarde, no es parte del grupo. */
-    if (action === 'getSheet') {
+    if (action === 'listSheets') {
       await requireUser();
-      const hoja = await HJ.readSheet(store);
-      return res.json({ ok: true, sheet: hoja });
+      return res.json({ ok: true, sheets: await HJ.readSheets(store, nowIso) });
     }
 
-    if (action === 'setSheet') {
+    if (action === 'saveSheet') {
       const admin = await requireAdmin();
       if (typeof body.text !== 'string') return res.status(400).json({ error: 'Falta el texto' });
-      const base = typeof body.base === 'string' ? body.base : null;
-      const r = await HJ.setSheet(store, body.text, admin.id, admin.name, nowIso, base, !!body.force);
+      const r = await HJ.saveSheet(store, {
+        id: body.id ? String(body.id) : '',
+        title: typeof body.title === 'string' ? body.title : '',
+        text: body.text,
+        base: typeof body.base === 'string' ? body.base : null,
+        force: !!body.force,
+      }, admin.id, admin.name, nowIso);
       if (r.tooLong) return res.status(413).json({ error: 'La hoja es muy larga: le caben ' + HJ.MAX_LEN + ' letras' });
+      if (r.empty) return res.status(400).json({ error: 'La hoja está vacía' });
+      if (r.missing) return res.status(404).json({ error: 'Esa hoja ya no existe' });
       if (r.conflict) return res.status(409).json({ error: 'Alguien guardó otra versión de la hoja mientras editabas', conflict: true, sheet: r.sheet });
       return res.json({ ok: true, sheet: r.sheet });
+    }
+
+    if (action === 'setSheetConsidered') {
+      await requireAdmin();
+      const date = String(body.date || '');
+      if (date && !HJ.esFecha(date)) return res.status(400).json({ error: 'Esa fecha no vale' });
+      const r = await HJ.setConsidered(store, body.id, date);
+      if (r.missing) return res.status(404).json({ error: 'Esa hoja ya no existe' });
+      return res.json({ ok: true, sheet: r.sheet });
+    }
+
+    if (action === 'deleteSheet') {
+      await requireAdmin();
+      const r = await HJ.deleteSheet(store, body.id, nowIso);
+      if (r.missing) return res.status(404).json({ error: 'Esa hoja ya no existe' });
+      return res.json({ ok: true });
     }
 
     if (action === 'setMyMode') {
@@ -1237,7 +1259,7 @@ module.exports = async (req, res) => {
   } catch (err) {
     const msg = (err && err.message) || 'Server error';
     let code = err && err.code === 401 ? 401 : err && err.code === 403 ? 403 : 500;
-    if (/quota/i.test(msg)) { code = 429; }
+    if (/quota/i.test(msg) || (err && (err.status === 429 || err.status === 503))) { code = 429; }
     if (code === 500) console.error(err);
     res.status(code).json({ error: code === 429 ? 'Too busy right now — try again in a moment' : msg });
   }

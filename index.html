@@ -874,44 +874,68 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
   body.tablet .sheet.wide{width:calc(100vw - 48px);max-width:960px;}
   body.tablet .sheet.wide .tcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
 }
-/* ══ HOJA DE NOTAS ════════════════════════════════════════════════════
-   El tema biblico que se analiza antes de salir. Se lee de pie o en la
-   tableta, de lejos: letra grande, renglones cortos, y lo que importa —los
-   titulos, las negritas del articulo y las citas— resaltado. */
-/* El tamaño se declara en la hoja y se hereda: A+ y A− lo cambian ahi. Si se
-   declarara en .hj-doc, le ganaria al heredado y los botones no harian nada. */
-#sh-hoja{--hj-f:17px;}
-.hj-doc{font-size:var(--hj-f,17px);line-height:1.55;max-width:72ch;margin:0 auto;
-  word-break:break-word;overflow-wrap:anywhere;}
-.hj-doc h2{font-size:1.35em;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:.2em 0 .6em;}
-.hj-doc h3{font-size:1.12em;font-weight:800;line-height:1.25;margin:1.1em 0 .4em;color:var(--brand);}
-.hj-doc h4{font-size:1em;font-weight:800;margin:1em 0 .3em;}
-.hj-doc p{margin:0 0 .85em;}
+/* ══ HOJAS DE NOTAS ═══════════════════════════════════════════════════
+   El tema biblico que se analiza antes de salir, a pantalla completa: se lee
+   de pie o en la tableta, de lejos. Letra grande, renglones cortos, y lo que
+   importa —titulos, negritas del articulo y citas— resaltado. */
+#hojaPage{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:120;background:var(--bg);
+  display:none;flex-direction:column;--hj-f:17px;}
+#hojaPage.open{display:flex;}
+.hj-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:calc(8px + var(--safe-t)) 12px 8px;border-bottom:1px solid var(--border);background:var(--surface);}
+.hj-top .st{flex:1;min-width:0;}
+.hj-back{flex:0 0 auto;height:40px;padding:0 14px 0 10px;border-radius:var(--r-full);background:var(--surface-2);
+  font-size:15px;font-weight:700;color:var(--brand);white-space:nowrap;}
+.hj-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 16px 28px;}
+.hj-wrap{max-width:860px;margin:0 auto;}
+/* En el telefono los botones no caben en un renglon: el principal baja al suyo. */
+.hj-ft{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:9px;padding:12px 16px calc(12px + var(--safe-b));
+  border-top:1px solid var(--border);background:var(--surface);}
+.hj-ft .btn-p{flex:1 1 150px;min-width:150px;}
+.hj-ft-a{flex:0 0 auto;min-width:56px;padding:0 14px;font-size:15px;}
+.hj-ft-a[disabled]{opacity:.35;}
+.hj-ft .btn-s.hj-ft-b{flex:0 0 auto;padding:0 16px;}
+/* El documento, leyendo y editando: el mismo aspecto. */
+.hj-doc{font-size:var(--hj-f,17px);line-height:1.55;word-break:break-word;overflow-wrap:anywhere;}
+.hj-doc h1{font-size:1.45em;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:.2em 0 .6em;}
+.hj-doc h2{font-size:1.15em;font-weight:800;line-height:1.25;margin:1.1em 0 .4em;color:var(--brand);}
+.hj-doc h3{font-size:1em;font-weight:800;margin:1em 0 .3em;}
+.hj-doc p,.hj-doc div{margin:0 0 .85em;}
 .hj-doc ul{margin:0 0 .85em;padding-left:1.3em;}
 .hj-doc li{margin:0 0 .3em;}
-.hj-doc b{font-weight:800;}
+.hj-doc b,.hj-doc strong{font-weight:800;}
 .hj-doc .hj-ref{font-weight:700;color:var(--brand);white-space:nowrap;}
 /* El numero de parrafo o de versiculo: chico y arriba, como en la revista. */
 .hj-doc sup{font-size:.62em;font-weight:750;color:var(--text-3);line-height:0;vertical-align:.5em;margin-right:.15em;}
 /* Un texto biblico citado entero: con su margen, para distinguirlo del articulo. */
 .hj-doc .hj-cita{padding-left:.9em;border-left:3px solid var(--border-strong);}
 .hj-empty{text-align:center;color:var(--text-3);padding:40px 12px;font-size:15px;line-height:1.5;}
-.hj-edit{display:flex;flex-direction:column;gap:14px;}
-.hj-pane{min-width:0;}
-.hj-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+/* Editar: como un documento. Se escribe sobre el texto ya formado. */
+.hj-title{width:100%;font-size:22px;font-weight:800;letter-spacing:-.02em;border:0;border-bottom:1px solid var(--border);
+  border-radius:0;padding:8px 0 10px;margin-bottom:10px;background:transparent;color:var(--text);}
+.hj-title:focus{outline:none;border-bottom-color:var(--brand);}
+.hj-tools{position:-webkit-sticky;position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:6px;
+  padding:6px 0 10px;background:var(--bg);}
 .hj-tools button{min-height:38px;padding:0 12px;border-radius:var(--r-full);background:var(--surface-2);
   border:1px solid var(--border);font-size:13.5px;font-weight:650;color:var(--text-2);}
-#hjText{width:100%;min-height:46vh;padding:12px 13px;border:1px solid var(--border);
-  border-radius:var(--r-md);background:var(--surface-2);font-size:15px;line-height:1.5;
-  resize:vertical;font-family:inherit;}
-#hjText:focus{border-color:var(--brand);background:var(--surface);outline:none;}
+.hj-editor{min-height:50vh;padding:14px 16px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--surface);cursor:text;}
+.hj-editor:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
+.hj-editor:empty::before,.hj-editor.hj-vacio::before{content:attr(data-ph);color:var(--text-3);font-style:italic;}
 .hj-help{font-size:12.5px;color:var(--text-3);margin-top:8px;line-height:1.45;}
-.hj-help code{font-family:inherit;font-weight:750;color:var(--text-2);}
-/* En el telefono y la tableta no cabe la vista previa al lado: se edita y se
-   mira con "Guardar". De 1024 en adelante va a la derecha. */
-.hj-prev{display:none;}
-.hj-ft-a{flex:0 0 auto;min-width:56px;padding:0 14px;font-size:15px;}
-.hj-ft-a[disabled]{opacity:.35;}
+.hj-err{color:var(--bad);font-size:13.5px;margin-top:8px;font-weight:650;}
+/* La fecha en que se considero. */
+.hj-fecha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin:0 0 16px;
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);}
+.hj-fecha label{font-size:14px;font-weight:700;}
+.hj-fecha input{height:42px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r-md);
+  background:var(--surface-2);font-size:16px;}
+.hj-fecha .btn{flex:0 0 auto;min-height:42px;padding:0 14px;font-size:14.5px;}
+/* La lista de hojas. */
+.hj-sec{margin-bottom:18px;}
+.hj-sec .sec-t{margin-bottom:8px;}
+.hj-row .row-ico{font-size:20px;}
+.hj-row.hecha .row-t{color:var(--text-2);}
 
 /* ══ ESCRITORIO ═══════════════════════════════════════════════════════
    Desde 1024px la app deja de fingir que es un telefono. */
@@ -1002,11 +1026,10 @@ body.guest .house{padding-top:10px;padding-bottom:10px;}
      tres o cuatro de un vistazo, que es como se escoge entre varios. */
   .sheet.wide{max-width:960px;width:calc(100vw - 300px);}
   .sheet.wide .tcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
-  /* La hoja de notas se escribe en la computadora: el texto a la izquierda y,
-     al lado, como va a verse en la tableta. */
-  .hj-edit{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
-  .hj-prev{display:block;}
-  #hjText{min-height:56vh;}
+  /* Las hojas de notas, en la computadora: con raton no hace falta tanto
+     alto de editor y la barra se queda a la vista. */
+  .hj-editor{min-height:60vh;}
+  .hj-body{padding:20px 24px 32px;}
 
   /* El boton de agregar se queda en la columna de la lista, no encima del
      mapa. */
@@ -1259,12 +1282,17 @@ body.eink .leaflet-overlay-pane path.me-acc{stroke-width:1;stroke-dasharray:1 5;
 /* Un error ya no es rojo: que al menos pese. */
 body.eink [id$="Err"]{font-weight:700;}
 
-/* 10 · La hoja de notas: lo que resaltaba por color resalta por subrayado. */
+
+/* 10 · Las hojas de notas: lo que resaltaba por color resalta por subrayado. */
 body.eink .hj-doc .hj-ref{text-decoration:underline;}
-body.eink .hj-doc h3{text-decoration:underline;}
+body.eink .hj-doc h2{text-decoration:underline;}
 body.eink .hj-doc .hj-cita{border-left-width:4px;}
 body.eink .hj-tools button{border:2px solid #000;}
+body.eink .hj-editor{border:2px solid #000;}
+body.eink .hj-title:focus{box-shadow:0 2px 0 #000;}
+body.eink .hj-editor:focus{box-shadow:none;outline:3px solid #000;outline-offset:2px;}
 body.eink .hj-ft-a[disabled]{opacity:1;border:2px dashed #000;color:#000;}
+body.eink .hj-back{border:2px solid #000;}
 </style>
 </head>
 <body>
@@ -1594,33 +1622,14 @@ body.eink .hj-ft-a[disabled]{opacity:1;border:2px dashed #000;color:#000;}
   <div class="sheet-bd" id="pBody" style="padding:8px 12px 20px"></div>
 </div>
 
-<div class="sheet wide" id="sh-hoja">
-  <div class="grab" data-drag></div>
-  <div class="sheet-hd"><div class="st"><div class="sheet-t">Hoja de notas</div>
-    <div class="sheet-s" id="hjSub"></div></div>
-    <button class="x-btn" data-close>✕</button></div>
-  <div class="sheet-bd" id="hjBody">
-    <div id="hjRead" class="hj-doc"></div>
-    <div id="hjEdit" class="hj-edit" style="display:none">
-      <div class="hj-pane">
-        <div class="hj-tools">
-          <button type="button" data-hj="h1">Título</button>
-          <button type="button" data-hj="h2">Subtítulo</button>
-          <button type="button" data-hj="b"><b>Negrita</b></button>
-          <button type="button" data-hj="li">Lista</button>
-          <button type="button" data-hj="ord">Ordenar</button>
-        </div>
-        <textarea id="hjText" spellcheck="false" placeholder="Pega aquí el artículo y los textos bíblicos…"></textarea>
-        <div class="hj-help">Pega el artículo tal cual: los títulos y las negritas se conservan.
-          Un renglón que empieza con <code>#</code> es un título; <code>**así**</code> es negrita;
-          <code>-</code> hace una lista. <b>Ordenar</b> pone en negrita las citas que van al inicio
-          del renglón, como <code>(Juan 17:17)</code>, y convierte <code>Párrafo 2</code> en subtítulo.</div>
-        <div id="hjErr" style="color:var(--bad);font-size:13.5px;margin-top:8px"></div>
-      </div>
-      <div class="hj-pane hj-prev"><div class="lbl" style="margin-top:0">Así se ve</div><div id="hjPreview" class="hj-doc"></div></div>
-    </div>
+<!-- ══ HOJAS DE NOTAS (pantalla completa) ══ -->
+<div id="hojaPage" role="dialog" aria-label="Hojas de notas">
+  <div class="hj-top">
+    <button class="hj-back" id="hjBack">‹ <span id="hjBackTxt">Opciones</span></button>
+    <div class="st"><div class="sheet-t" id="hjTitleTxt">Hojas de notas</div><div class="sheet-s" id="hjSub"></div></div>
   </div>
-  <div class="sheet-ft" id="hjFt"></div>
+  <div class="hj-body" id="hjBody"></div>
+  <div class="hj-ft" id="hjFt"></div>
 </div>
 
 <script>
@@ -1629,7 +1638,7 @@ body.eink .hj-ft-a[disabled]{opacity:1;border:2px dashed #000;color:#000;}
 
 /* ═══ CONFIG ═══ */
 var API="https://territory-manager-silk.vercel.app/api/territory";
-var APP_VERSION="2.40.0";
+var APP_VERSION="2.41.0";
 
 /* ── pantalla de tinta electronica ─────────────────────────────────────
    Una pagina no puede saber que esta en tinta electronica: la tableta le
@@ -5555,8 +5564,8 @@ function renderTeamCard(){
     myNumbersRow()+
     (me.role==="admin"?
       '<button class="row" id="tmHoja"><span class="row-ico">\u{1F4DD}</span>'+
-        '<span class="row-txt"><span class="row-t">Hoja de notas</span>'+
-        '<span class="row-s">El tema bíblico de la salida: pégalo aquí y léelo en cualquier aparato</span></span>'+
+        '<span class="row-txt"><span class="row-t">Hojas de notas</span>'+
+        '<span class="row-s">Los temas que se analizan antes de salir: pégalos y léelos en cualquier aparato</span></span>'+
         '<span class="row-act">›</span></button>':"")+
     '<button class="row" id="tmAssign"><span class="row-ico">\u{1F465}</span>'+
       '<span class="row-txt"><span class="row-t">Quién trabaja este territorio</span>'+
@@ -5601,7 +5610,7 @@ function renderTeamCard(){
   $("#tmHeld").addEventListener("click",openHeld);
   var dv=$("#tmDNV");if(dv)dv.addEventListener("click",openDNVList);
   var tl=$("#tmTerrLog");if(tl)tl.addEventListener("click",openTerrLog);
-  var hj=$("#tmHoja");if(hj)hj.addEventListener("click",openHoja);
+  var hj=$("#tmHoja");if(hj)hj.addEventListener("click",openHojas);
   $("#tmAssign").style.display=scope.canHandOut?"":"none";
   $("#tmHeld").style.display=(scope.canHandOut||heldTotal()>0)?"":"none";
   var pe=$("#tmPeople");if(pe)pe.addEventListener("click",openAdmin);
@@ -5774,11 +5783,15 @@ function openChangePassword(){
   openSheet("#sh-pick");
 }
 
-/* ═══ HOJA DE NOTAS ═══
+/* ═══ HOJAS DE NOTAS ═══
    Antes de salir a predicar se analiza juntos un tema biblico de alguna de
-   nuestras publicaciones. El administrador pega aqui el articulo y los textos
-   que se van a leer; se pega en la computadora y se lee en la tableta, porque
-   la hoja vive en el servidor y se abre en cualquier aparato con cuenta.
+   nuestras publicaciones. El administrador pega cada tema en una hoja —el
+   articulo y los textos que se van a leer—; se pega en la computadora y se
+   lee en la tableta, porque las hojas viven en el servidor y se abren en
+   cualquier aparato con cuenta. Pantalla completa: es para leer de pie.
+
+   Varias hojas, en una lista: las pendientes arriba y, cuando una se
+   considera, se le pone la fecha y baja al final.
 
    Lo que se guarda es TEXTO con un formato ligero, nunca HTML: la hoja se
    dibuja en la pantalla de todos los que la abran, y un HTML guardado tal
@@ -5791,10 +5804,15 @@ function openChangePassword(){
    Y en un renglon que empieza con una cita entre parentesis —un texto biblico
    copiado entero— los numeros de versiculo que siguen a la cita salen chicos
    y arriba, como en la Biblia. Solo ESOS numeros: un "40 dias" en medio del
-   versiculo no es un versiculo. */
-var HOJA_KEY="tm_hoja", HOJA_DRAFT="tm_hoja_draft", HOJA_FONT="tm_hoja_font", HOJA_MAX=40000;
+   versiculo no es un versiculo.
+
+   Se edita como un documento: el texto formado es editable (contenteditable)
+   y la barra pone negritas, titulos y listas sobre lo que se ve. Al guardar,
+   lo que hay en el editor se vuelve a convertir al formato ligero
+   (nodoAHoja), asi que lo guardado nunca es el HTML del editor. */
+var HOJAS_KEY="tm_hojas", HOJA_DRAFT="tm_hoja_draft", HOJA_FONT="tm_hoja_font", HOJA_MAX=40000;
 var HOJA_TAM=[15,17,19,22,26];
-var hoja={text:"",updatedAt:"",updatedName:""}, hojaEditing=false, hojaDraftT=null;
+var hojas=[], hojaCur=null, hojaEditing=false, hojaDraftT=null, hojaPantalla="lista", hojaCargando=false;
 /* La hoja sobre la que se esta editando, y el aviso que no debe borrarse. */
 var hojaBase="", hojaNota="";
 /* Una cita: "2 Tim. 3:16", "Juan 17:17", "Luc. 4:16-21; 24:44-46", "Juan 10:16, 27".
@@ -5833,11 +5851,12 @@ function hojaHTML(text){
     var l=raw.slice(0,e);
     if(!l.trim()){cierra();return;}
     var m;
-    if((m=/^(#{1,3})\s+(.*)$/.exec(l))){cierra();var n=m[1].length+1;out.push("<h"+n+">"+hojaInline(m[2])+"</h"+n+">");return;}
+    if((m=/^(#{1,3})\s+(.*)$/.exec(l))){cierra();var n=m[1].length;out.push("<h"+n+">"+hojaInline(m[2])+"</h"+n+">");return;}
     if((m=/^[-•*]\s+(.*)$/.exec(l))){lista.push("<li>"+hojaInline(m[1])+"</li>");return;}
     cierra();
     var ref=/^\**\(([^()]{3,60})\)/.exec(l);
-    var vers=ref&&HOJA_REF_SOLA.test(ref[1])?hojaVersiculos(ref[1]):[];
+    var cita=!!ref&&HOJA_REF_SOLA.test(ref[1]);
+    var vers=cita?hojaVersiculos(ref[1]):[];
     var h=hojaInline(l);
     /* El numero de parrafo del articulo: "1 En un mundo que suele…". */
     h=h.replace(/^(\d{1,3})\s(?=(?:<[bi]>)?(?:[A-ZÁÉÍÓÚÑ“«¿¡]|&quot;))/,"<sup>$1</sup> ");
@@ -5848,7 +5867,7 @@ function hojaHTML(text){
         return m0;
       });
     }
-    out.push("<p"+(vers.length||(ref&&HOJA_REF_SOLA.test(ref[1]))?' class="hj-cita"':"")+">"+h+"</p>");
+    out.push("<p"+(cita?' class="hj-cita"':"")+">"+h+"</p>");
   });
   cierra();
   return out.join("");
@@ -5867,12 +5886,12 @@ function ordenarHoja(text){
     return l;
   }).join("\n");
 }
-/* Lo pegado desde una pagina —jw.org, la Biblia en linea— llega como HTML.
-   Se convierte al formato ligero recorriendo los nodos: los encabezados a #,
-   las negritas a **, las listas a -, y todo lo demas a texto. Los numeros de
-   parrafo en <sup> quedan como numero al inicio del renglon, que es como los
-   reconoce hojaHTML. Nada de lo pegado llega a la pantalla sin pasar por
-   hojaHTML, que lo escapa. */
+/* De nodos a formato ligero. Sirve para dos cosas: lo pegado desde una
+   pagina —jw.org, la Biblia en linea— que llega como HTML, y el propio
+   editor al guardar. Los encabezados a #, las negritas a **, las listas a -,
+   y todo lo demas a texto; los numeros de parrafo en <sup> quedan como
+   numero al inicio del renglon, que es como los reconoce hojaHTML. Nada de
+   lo que sale de aqui llega a la pantalla sin pasar por hojaHTML. */
 function nodoAHoja(root){
   var out="";
   var BLOQUE=/^(P|DIV|H[1-6]|LI|UL|OL|TR|TABLE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|PRE|HR|DD|DT|DL|FIGURE|FIGCAPTION)$/;
@@ -5885,7 +5904,7 @@ function nodoAHoja(root){
     if(t==="BR"){out+="\n";return;}
     var block=BLOQUE.test(t),m=/^H([1-6])$/.exec(t);
     if(block)out+="\n";
-    if(m)out+=(m[1]==="1"?"# ":m[1]<="3"?"## ":"### ");
+    if(m)out+=(m[1]==="1"?"# ":m[1]==="2"?"## ":"### ");
     if(t==="LI")out+="- ";
     var negrita=t==="B"||t==="STRONG",cursiva=t==="I"||t==="EM",s0=out.length;
     var hijos=n.childNodes||[];
@@ -5915,12 +5934,75 @@ function htmlAHoja(html){
   try{return nodoAHoja(new DOMParser().parseFromString(String(html||""),"text/html").body);}
   catch(e){return"";}
 }
+/* Lo que entra al editor al pegar. Lo de una pagina llega como HTML y se
+   convierte; lo que viene como texto pasa por Ordenar si son renglones
+   enteros. Devuelve {html} para meter formado, o {text} para meter tal cual
+   (una palabra a media linea conserva sus espacios). */
+function hojaPegado(html,txt,inicioDeRenglon){
+  var ins=html?htmlAHoja(html):"";
+  if(!ins)ins=String(txt||"");
+  if(!ins)return null;
+  var entero=ins.indexOf("\n")!==-1||inicioDeRenglon;
+  if(!entero)return{text:txt&&txt.indexOf("\n")===-1?txt:ins};
+  return{html:hojaHTML(ordenarHoja(ins))};
+}
 
-function hojaCache(){try{var j=JSON.parse(localStorage.getItem(HOJA_KEY)||"null");return j&&typeof j.text==="string"?j:null;}catch(e){return null;}}
-function hojaRemember(h){try{localStorage.setItem(HOJA_KEY,JSON.stringify({text:h.text||"",updatedAt:h.updatedAt||"",updatedName:h.updatedName||""}));}catch(e){}}
-function hojaDraft(){try{return localStorage.getItem(HOJA_DRAFT);}catch(e){return null;}}
-function hojaDraftSet(v){try{v===null?localStorage.removeItem(HOJA_DRAFT):localStorage.setItem(HOJA_DRAFT,v);}catch(e){}}
-function hojaForget(){hoja={text:"",updatedAt:"",updatedName:""};try{localStorage.removeItem(HOJA_KEY);localStorage.removeItem(HOJA_DRAFT);}catch(e){}}
+/* ── lo guardado en este aparato ── */
+function hojasCache(){try{var j=JSON.parse(localStorage.getItem(HOJAS_KEY)||"null");return Array.isArray(j)?j.filter(function(h){return h&&typeof h.text==="string"&&typeof h.id==="string";}):null;}catch(e){return null;}}
+function hojasRemember(list){try{localStorage.setItem(HOJAS_KEY,JSON.stringify(list));}catch(e){}}
+function hojaDraft(){try{var j=JSON.parse(localStorage.getItem(HOJA_DRAFT)||"null");return j&&typeof j.text==="string"?j:null;}catch(e){return null;}}
+function hojaDraftSet(v){try{v===null?localStorage.removeItem(HOJA_DRAFT):localStorage.setItem(HOJA_DRAFT,JSON.stringify(v));}catch(e){}}
+/* Al cerrar sesion (a proposito o porque caduco) se va la copia de las hojas
+   y se cierra la pantalla, que tapa la de entrada. Lo que se estaba
+   escribiendo no: se queda como borrador, porque es trabajo de quien esta
+   aqui, y vuelve a abrirse al entrar. */
+function hojaForget(){
+  var ed=$("#hjEditor"),ti=$("#hjTitle"),d=null;
+  if(hojaEditing&&ed&&hojaCur)d={id:hojaCur.id,base:hojaBase,title:ti?ti.value:"",text:nodoAHoja(ed)};
+  clearTimeout(hojaDraftT);
+  hojas=[];hojaCur=null;hojaEditing=false;hojaPantalla="lista";hojaNota="";
+  try{localStorage.removeItem(HOJAS_KEY);localStorage.removeItem(HOJA_DRAFT);}catch(e){}
+  if(d&&(d.text||d.title.trim()))hojaDraftSet(d);
+  var pg=$("#hojaPage");if(pg)pg.classList.remove("open");
+}
+function hojaNormal(s){
+  return{id:String(s.id||""),title:String(s.title||""),text:String(s.text||""),consideredAt:String(s.consideredAt||""),
+    createdAt:String(s.createdAt||""),updatedAt:String(s.updatedAt||""),updatedName:String(s.updatedName||"")};
+}
+/* El orden de la lista, el mismo que en el servidor: primero las que faltan
+   por considerar (la mas reciente arriba), despues las consideradas, la
+   ultima consideracion primero. */
+function hojasOrden(list){
+  var cmp=function(a,b){return String(b||"").localeCompare(String(a||""));};
+  return list.slice().sort(function(a,b){
+    var ca=a.consideredAt?1:0,cb=b.consideredAt?1:0;
+    if(ca!==cb)return ca-cb;
+    if(ca&&a.consideredAt!==b.consideredAt)return cmp(a.consideredAt,b.consideredAt);
+    return cmp(a.updatedAt,b.updatedAt);
+  });
+}
+function hojaPorId(id){for(var i=0;i<hojas.length;i++)if(hojas[i].id===id)return hojas[i];return null;}
+function hojaPon(s){
+  var i=-1;hojas.forEach(function(h,k){if(h.id===s.id)i=k;});
+  if(i===-1)hojas.push(s);else hojas[i]=s;
+  hojas=hojasOrden(hojas);hojasRemember(hojas);
+}
+function hojaDia(iso){
+  var d=new Date(iso);if(!iso||isNaN(d))return"";
+  return d.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()];
+}
+function hojaEstado(h){
+  if(h.consideredAt)return"Considerada el "+fmtDayShort(h.consideredAt);
+  var dia=hojaDia(h.updatedAt);
+  return"Pendiente"+(dia?" · guardada el "+dia:"")+(h.updatedName?" por "+h.updatedName:"");
+}
+/* Un titulo si no se escribio: el primer titulo del texto, o su primer renglon. */
+function hojaTitulo(title,text){
+  var t=String(title||"").trim();if(t)return t;
+  var lines=String(text||"").split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  for(var i=0;i<lines.length;i++){var m=/^#{1,3}\s+(.*)$/.exec(lines[i]);if(m)return m[1].replace(/\*\*/g,"").slice(0,80);}
+  return lines.length?lines[0].replace(/\*\*/g,"").slice(0,60):"Sin título";
+}
 
 /* El tamaño de letra es de este aparato, no de la hoja: en la tableta se lee
    de lejos y en el telefono no. */
@@ -5930,72 +6012,212 @@ function hojaFont(delta){
   if(isNaN(i))i=(isTablet||window.matchMedia("(min-width:1024px)").matches)?2:1;
   i=Math.max(0,Math.min(HOJA_TAM.length-1,i+(delta||0)));
   try{localStorage.setItem(HOJA_FONT,String(i));}catch(e){}
-  $("#sh-hoja").style.setProperty("--hj-f",HOJA_TAM[i]+"px");
+  $("#hojaPage").style.setProperty("--hj-f",HOJA_TAM[i]+"px");
   var a=$("#hjMenos"),b=$("#hjMas");
   if(a)a.disabled=i===0;if(b)b.disabled=i===HOJA_TAM.length-1;
 }
-function hojaSub(extra){
-  var s;
-  if(hojaEditing)s="Editando · "+$("#hjText").value.length.toLocaleString("es")+" letras"+(hojaNota?" · "+hojaNota:"");
-  else if(!hoja.text)s="Todavía no hay nada escrito";
-  else{
-    /* La fecha completa, no solo el dia en UTC: guardada a las 8 de la noche
-       en California, fmtDayShort la diria del dia siguiente. */
-    var d=new Date(hoja.updatedAt),dia=isNaN(d)?"":d.getDate()+" "+
-      ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()];
-    s="Guardada"+(dia?" el "+dia:"")+(hoja.updatedName?" por "+hoja.updatedName:"");
+
+/* ── la pantalla ── */
+function hojasAbiertas(){return $("#hojaPage").classList.contains("open");}
+function openHojas(){
+  var c=hojasCache();if(c)hojas=hojasOrden(c.map(hojaNormal));
+  /* Sin copia en el aparato no se sabe aun si hay hojas: no hay que invitar a
+     crear la primera mientras llega la lista. */
+  hojaCargando=!c;
+  $("#hojaPage").classList.add("open");
+  var d=hojaDraft();
+  if(d&&me&&me.role==="admin")hojaAbrir(d.id,d);else hojaLista();
+  team("listSheets",{}).then(function(r){
+    if(!r||!r.sheets)return;
+    var antes=JSON.stringify(hojas),cargaba=hojaCargando;hojaCargando=false;
+    hojas=hojasOrden(r.sheets.map(hojaNormal));hojasRemember(hojas);
+    if(JSON.stringify(hojas)!==antes||cargaba)hojaRefrescar();
+  }).catch(function(e){
+    hojaCargando=false;
+    /* Sin respuesta es la red; con respuesta (API vieja, cuenta desactivada)
+       hay que decir lo que contesto. */
+    if(hojaPantalla==="lista"){hojaLista();hojaSub(c&&e.status===undefined?"sin conexión: es la copia de este aparato":e.message);}
+  });
+}
+function closeHojas(){
+  if(hojaEditing&&!hojaCancelar())return;
+  $("#hojaPage").classList.remove("open");
+}
+/* Llego algo distinto del servidor: lo que este a la vista se pone al dia
+   sin pisar lo que se este escribiendo. */
+function hojaRefrescar(){
+  if(hojaPantalla==="lista"){hojaLista();return;}
+  if(!hojaCur)return;
+  var s=hojaCur.id?hojaPorId(hojaCur.id):null;
+  if(hojaEditing){
+    /* El borrador de una hoja que no estaba en la copia del aparato: ahora
+       que llego, Cancelar sabe a donde volver. El editor no se toca. */
+    if(s&&!hojaCur.updatedAt)hojaCur=s;
+    if(s&&s.updatedAt!==hojaBase){hojaNota="hay una versión más nueva guardada";hojaSub();}
+    return;
   }
+  if(!s){hojaLista();toast("Esa hoja ya no existe");return;}
+  /* La misma hoja, sin cambios: no se pierde el scroll ni el panel de fecha. */
+  if(s.updatedAt===hojaCur.updatedAt&&s.consideredAt===hojaCur.consideredAt&&s.text===hojaCur.text&&s.title===hojaCur.title){hojaCur=s;hojaSub();return;}
+  hojaCur=s;hojaModo(false);
+}
+function hojaSub(extra,letras){
+  var s;
+  if(hojaPantalla==="lista"){
+    var pend=hojas.filter(function(h){return!h.consideredAt;}).length;
+    s=!hojas.length?"Los temas que se analizan antes de salir":pend===1?"1 pendiente":pend+" pendientes";
+  }else if(hojaEditing){
+    var ed=$("#hjEditor");
+    if(typeof letras!=="number")letras=ed?nodoAHoja(ed).length:0;
+    s="Editando · "+letras.toLocaleString("es")+" letras"+(hojaNota?" · "+hojaNota:"");
+  }else s=hojaEstado(hojaCur);
   $("#hjSub").textContent=extra?s+" · "+extra:s;
 }
-function hojaPreview(){
-  var p=$("#hjPreview");
-  p.innerHTML=hojaHTML($("#hjText").value)||'<div class="hj-empty">Aquí se va a ver lo que escribas</div>';
+function hojaLista(){
+  hojaPantalla="lista";hojaEditing=false;hojaCur=null;hojaNota="";
+  $("#hjBackTxt").textContent="Opciones";
+  $("#hjTitleTxt").textContent="Hojas de notas";
+  var admin=me&&me.role==="admin";
+  var fila=function(h){
+    return'<button class="row hj-row'+(h.consideredAt?" hecha":"")+'" data-hoja="'+esc(h.id)+'">'+
+      '<span class="row-ico">'+(h.consideredAt?"\u2705":"\uD83D\uDCDD")+'</span>'+
+      '<span class="row-txt"><span class="row-t">'+esc(hojaTitulo(h.title,h.text))+'</span>'+
+      '<span class="row-s">'+esc(hojaEstado(h))+'</span></span>'+
+      '<span class="row-act">\u203A</span></button>';
+  };
+  var pend=hojas.filter(function(h){return!h.consideredAt;}),hechas=hojas.filter(function(h){return!!h.consideredAt;});
+  var html='<div class="hj-wrap">';
+  if(!hojas.length&&hojaCargando){
+    html+='<div class="hj-empty">Cargando las hojas…</div>';
+  }else if(!hojas.length){
+    html+='<div class="hj-empty">Todavía no hay hojas.'+(admin?'<br>Toca <b>Nueva hoja</b> y pega el tema de la salida.':'')+'</div>';
+  }else{
+    if(pend.length)html+='<div class="hj-sec"><div class="sec-t">Por considerar</div><div class="card">'+pend.map(fila).join("")+'</div></div>';
+    if(hechas.length)html+='<div class="hj-sec"><div class="sec-t">Ya consideradas</div><div class="card">'+hechas.map(fila).join("")+'</div></div>';
+  }
+  $("#hjBody").innerHTML=html+'</div>';
+  $("#hjFt").innerHTML=admin?'<button class="btn btn-p" id="hjNueva">＋ Nueva hoja</button>':"";
+  var nb=$("#hjNueva");if(nb)nb.addEventListener("click",function(){
+    hojaCur={id:"",title:"",text:"",consideredAt:"",createdAt:"",updatedAt:"",updatedName:""};
+    hojaModo(true);
+  });
+  $("#hjBody").scrollTop=0;
+  hojaSub();
 }
-function hojaModo(editar,texto){
+function hojaAbrir(id,draft){
+  var s=id?hojaPorId(id):null;
+  if(!s&&!draft){hojaLista();return;}
+  /* Un borrador de una hoja que no esta en la copia del aparato conserva su
+     id: al guardar se actualiza esa hoja, no se crea otra. */
+  hojaCur=s||{id:draft&&draft.id?String(draft.id):"",title:"",text:"",consideredAt:"",createdAt:"",updatedAt:"",updatedName:""};
+  if(draft)hojaModo(true,draft);else hojaModo(false);
+}
+function hojaModo(editar,draft){
   /* Un borrador a medio guardar no debe revivir despues de Guardar o Cancelar. */
   clearTimeout(hojaDraftT);
-  hojaEditing=!!editar;
-  hojaNota="";
-  $("#hjRead").style.display=editar?"none":"";
-  $("#hjEdit").style.display=editar?"":"none";
-  $("#hjErr").textContent="";
+  hojaPantalla="hoja";hojaEditing=!!editar;hojaNota="";
+  $("#hjBackTxt").textContent="Hojas";
+  var admin=me&&me.role==="admin";
   if(editar){
-    hojaBase=hoja.updatedAt;
-    $("#hjText").value=typeof texto==="string"?texto:hoja.text;
+    hojaBase=draft&&typeof draft.base==="string"?draft.base:hojaCur.updatedAt;
+    var title=draft&&typeof draft.title==="string"?draft.title:hojaCur.title;
+    var text=draft&&typeof draft.text==="string"?draft.text:hojaCur.text;
+    $("#hjTitleTxt").textContent=hojaCur.id?"Editar hoja":"Nueva hoja";
+    $("#hjBody").innerHTML='<div class="hj-wrap">'+
+      '<input class="hj-title" id="hjTitle" placeholder="Título del tema" maxlength="120" value="'+esc(title)+'">'+
+      '<div class="hj-tools">'+
+        '<button type="button" data-hj="h1">Título</button>'+
+        '<button type="button" data-hj="h2">Subtítulo</button>'+
+        '<button type="button" data-hj="b"><b>Negrita</b></button>'+
+        '<button type="button" data-hj="i"><i>Cursiva</i></button>'+
+        '<button type="button" data-hj="li">Lista</button>'+
+        '<button type="button" data-hj="ord">Ordenar</button>'+
+      '</div>'+
+      '<div id="hjEditor" class="hj-doc hj-editor" contenteditable="true" spellcheck="false" '+
+        'data-ph="Pega aquí el artículo y los textos bíblicos, o empieza a escribir…">'+hojaHTML(text)+'</div>'+
+      '<div class="hj-help">Pega el artículo tal cual: los títulos y las negritas se conservan. '+
+        'Selecciona texto y toca <b>Negrita</b>, <b>Título</b> o <b>Lista</b>. '+
+        '<b>Ordenar</b> pone en negrita las citas que van al inicio del renglón, como (Juan 17:17), y convierte "Párrafo 2" en subtítulo.</div>'+
+      '<div class="hj-err" id="hjErr"></div></div>';
     $("#hjFt").innerHTML=
+      (hojaCur.id?'<button class="btn btn-s hj-ft-b" id="hjBorrar">Borrar</button>':"")+
       '<button class="btn btn-s" id="hjCancel">Cancelar</button>'+
       '<button class="btn btn-p" id="hjSave">Guardar</button>';
-    $("#hjCancel").addEventListener("click",hojaCancelar);
+    var bb=$("#hjBorrar");if(bb)bb.addEventListener("click",hojaBorrar);
+    $("#hjCancel").addEventListener("click",function(){hojaCancelar();});
     $("#hjSave").addEventListener("click",function(){hojaGuardar(false);});
-    hojaPreview();
+    try{document.execCommand("defaultParagraphSeparator",false,"p");document.execCommand("styleWithCSS",false,false);}catch(e){}
   }else{
-    $("#hjRead").innerHTML=hojaHTML(hoja.text)||
-      '<div class="hj-empty">Todavía no hay nada.<br>Toca <b>Editar</b> y pega el artículo y los textos de hoy.</div>';
-    $("#hjBody").scrollTop=0;
+    $("#hjTitleTxt").textContent=hojaTitulo(hojaCur.title,hojaCur.text);
+    $("#hjBody").innerHTML='<div class="hj-wrap"><div id="hjFecha"></div><div class="hj-doc" id="hjRead">'+
+      (hojaHTML(hojaCur.text)||'<div class="hj-empty">Esta hoja está vacía.</div>')+'</div></div>';
     $("#hjFt").innerHTML=
       '<button class="btn btn-s hj-ft-a" id="hjMenos" aria-label="Letra más chica">A−</button>'+
       '<button class="btn btn-s hj-ft-a" id="hjMas" aria-label="Letra más grande">A+</button>'+
-      (me&&me.role==="admin"?'<button class="btn btn-p" id="hjEditBtn">✏️ Editar</button>':"");
+      (admin?'<button class="btn btn-s hj-ft-b" id="hjConsid">'+(hojaCur.consideredAt?"\u2705 Fecha":"\u2705 Considerada")+'</button>'+
+             '<button class="btn btn-p" id="hjEditBtn">✏️ Editar</button>':"");
     $("#hjMenos").addEventListener("click",function(){hojaFont(-1);});
     $("#hjMas").addEventListener("click",function(){hojaFont(1);});
     var eb=$("#hjEditBtn");if(eb)eb.addEventListener("click",function(){hojaModo(true);});
+    var cb=$("#hjConsid");if(cb)cb.addEventListener("click",hojaFechaPanel);
     hojaFont(0);
   }
+  $("#hjBody").scrollTop=0;
   hojaSub();
 }
+/* ¿Cuando se considero? Con la fecha puesta, la hoja baja al final de la
+   lista; sin fecha vuelve a pendiente. */
+function hojaFechaPanel(){
+  var box=$("#hjFecha");if(!box||!hojaCur.id)return;
+  if(box.innerHTML){box.innerHTML="";return;}
+  box.innerHTML='<div class="hj-fecha"><label for="hjFechaIn">Se consideró el</label>'+
+    '<input type="date" id="hjFechaIn" max="'+todayStr()+'" value="'+esc(hojaCur.consideredAt||todayStr())+'">'+
+    '<button class="btn btn-p" id="hjFechaOk">Guardar</button>'+
+    (hojaCur.consideredAt?'<button class="btn btn-s" id="hjFechaNo">Volver a pendiente</button>':"")+
+    '<button class="btn btn-s" id="hjFechaX">Cancelar</button></div>';
+  var manda=function(date){
+    var b=$("#hjFechaOk");b.disabled=true;
+    team("setSheetConsidered",{id:hojaCur.id,date:date}).then(function(r){
+      if(r&&r.sheet){hojaCur=hojaNormal(r.sheet);hojaPon(hojaCur);}
+      hojaModo(false);
+      toast(date?"Considerada ✓ Pasa al final de la lista":"Vuelve a pendiente");
+    }).catch(function(e){b.disabled=false;toast(e.message,true);});
+  };
+  $("#hjFechaOk").addEventListener("click",function(){
+    var v=$("#hjFechaIn").value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast("Escoge una fecha",true);return;}
+    if(v>todayStr()){toast("Esa fecha todavía no llega",true);return;}
+    manda(v);
+  });
+  var no=$("#hjFechaNo");if(no)no.addEventListener("click",function(){manda("");});
+  $("#hjFechaX").addEventListener("click",function(){box.innerHTML="";});
+  $("#hjFechaIn").focus();
+}
+/* Sale de la edicion. Devuelve false si la persona prefirio quedarse. */
 function hojaCancelar(){
-  var v=$("#hjText").value;
-  if(v!==hoja.text&&!confirm("Tienes cambios sin guardar.\n\n¿Descartarlos?"))return;
+  var ed=$("#hjEditor"),ti=$("#hjTitle");
+  /* Se compara en la forma del editor: una hoja guardada con dos espacios
+     seguidos no es un cambio solo porque el editor los junte. */
+  var tmp=document.createElement("div");tmp.innerHTML=hojaHTML(hojaCur.text);
+  var cambio=ed&&(nodoAHoja(ed)!==nodoAHoja(tmp)||(ti&&ti.value.trim()!==hojaCur.title));
+  if(cambio&&!confirm("Tienes cambios sin guardar.\n\n¿Descartarlos?"))return false;
   hojaDraftSet(null);
-  hojaModo(false);
+  if(hojaCur.id&&hojaPorId(hojaCur.id)){hojaCur=hojaPorId(hojaCur.id);hojaModo(false);}
+  else hojaLista();
+  return true;
 }
 function hojaGuardar(force){
-  var b=$("#hjSave"),v=$("#hjText").value;
+  var b=$("#hjSave"),ed=$("#hjEditor");if(!ed)return;
+  /* Si la sesion caduca durante la llamada, team() cierra sesion y
+     hojaForget deja hojaCur en null antes de que llegue el catch. */
+  var cur=hojaCur;
+  var text=nodoAHoja(ed),title=$("#hjTitle").value.trim();
   $("#hjErr").textContent="";
-  if(v.length>HOJA_MAX){$("#hjErr").textContent="La hoja es muy larga: le caben "+HOJA_MAX.toLocaleString("es")+" letras y tiene "+v.length.toLocaleString("es");return;}
+  if(text.length>HOJA_MAX){$("#hjErr").textContent="La hoja es muy larga: le caben "+HOJA_MAX.toLocaleString("es")+" letras y tiene "+text.length.toLocaleString("es");return;}
+  if(!text&&!title){$("#hjErr").textContent="La hoja está vacía";return;}
   b.disabled=true;
-  team("setSheet",{text:v,base:hojaBase,force:!!force}).then(function(r){
-    if(r&&r.sheet){hoja=r.sheet;hojaRemember(hoja);}
+  team("saveSheet",{id:cur.id,title:title,text:text,base:hojaBase,force:!!force}).then(function(r){
+    if(r&&r.sheet){hojaCur=hojaNormal(r.sheet);hojaPon(hojaCur);}
     hojaDraftSet(null);
     hojaModo(false);
     toast("Hoja guardada ✓");
@@ -6006,105 +6228,119 @@ function hojaGuardar(force){
       if(confirm("Alguien guardó otra versión de la hoja mientras editabas.\n\n¿Reemplazarla con la tuya?"))hojaGuardar(true);
       return;
     }
-    /* La sesion termino: team() ya cerro sesion y eso borra el borrador. Se
-       vuelve a guardar, porque lo pegado es trabajo de quien esta aqui. */
-    if(e.status===401){hojaDraftSet(v);$("#hjErr").textContent="Tu sesión terminó: entra otra vez. Lo que pegaste se queda en este aparato.";return;}
-    /* El texto se queda en la caja y en este aparato: lo que se pego no se
+    /* La sesion termino: team() ya cerro sesion, y hojaForget guardo lo
+       escrito como borrador y cerro la pantalla. Se vuelve a guardar por si
+       acaso: lo pegado es trabajo de quien esta aqui. */
+    if(e.status===401){hojaDraftSet({id:cur.id,base:hojaBase,title:title,text:text});toast("Tu sesión terminó: entra otra vez. Lo que pegaste se queda en este aparato.",true);return;}
+    if(!hojaCur)return;
+    /* La borraron desde otro aparato: lo escrito no se tira, se guarda como nueva. */
+    if(e.status===404){
+      hojaCur.id="";hojaBase="";
+      hojas=hojas.filter(function(h){return h.id!==cur.id;});hojasRemember(hojas);
+      var bb=$("#hjBorrar");if(bb)bb.parentNode.removeChild(bb);
+      $("#hjTitleTxt").textContent="Nueva hoja";
+      $("#hjErr").textContent="Alguien borró esta hoja. Al guardar se crea otra vez.";return;
+    }
+    /* El texto se queda en el editor y en este aparato: lo que se pego no se
        pierde por un fallo de red. */
     $("#hjErr").textContent=e.message;
   });
 }
-function openHoja(){
-  var c=hojaCache();if(c)hoja=c;
-  var d=hojaDraft();
-  if(typeof d==="string")hojaModo(true,d);else hojaModo(false);
-  openSheet("#sh-hoja");
-  team("getSheet",{}).then(function(r){
-    var s=r&&r.sheet;if(!s)return;
-    var cambio=s.updatedAt!==hoja.updatedAt||s.text!==hoja.text;
-    hoja={text:String(s.text||""),updatedAt:String(s.updatedAt||""),updatedName:String(s.updatedName||"")};
-    hojaRemember(hoja);
-    if(hojaEditing){if(cambio)hojaNota="hay una versión más nueva guardada";hojaSub();}
-    else if(cambio)hojaModo(false);
-    else hojaSub();
-  }).catch(function(e){
-    /* Sin respuesta es la red; con respuesta (API vieja, cuenta desactivada)
-       hay que decir lo que contesto. */
-    if(!hojaEditing)hojaSub(c&&e.status===undefined?"sin conexión, es la copia de este aparato":e.message);
-  });
+function hojaBorrar(){
+  if(!hojaCur.id)return;
+  if(!confirm("¿Borrar esta hoja?\n\nSe quita de la lista en todos los aparatos."))return;
+  var b=$("#hjBorrar");b.disabled=true;
+  team("deleteSheet",{id:hojaCur.id}).then(function(){
+    hojas=hojas.filter(function(h){return h.id!==hojaCur.id;});hojasRemember(hojas);
+    hojaDraftSet(null);
+    hojaLista();toast("Hoja borrada");
+  }).catch(function(e){b.disabled=false;toast(e.message,true);});
 }
-/* La barra de herramientas trabaja sobre el renglon o la seleccion. */
-function hojaLineas(prefijo){
-  var ta=$("#hjText"),v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-  var ini=v.lastIndexOf("\n",a-1)+1,fin=v.indexOf("\n",b);if(fin===-1)fin=v.length;
-  var lines=v.slice(ini,fin).split("\n");
-  /* Los renglones vacios no cuentan ni se tocan: un "# " solo se dibujaria
-     como un "#" suelto. */
-  var llenas=lines.filter(function(l){return l.trim();});
-  var todas=llenas.length>0&&llenas.every(function(l){return l.indexOf(prefijo)===0;});
-  lines=lines.map(function(l){
-    if(!l.trim())return l;
-    var sin=l.replace(/^(#{1,3}\s|[-•]\s)/,"");
-    return todas?sin:prefijo+sin;
-  });
-  var nuevo=lines.join("\n");
-  ta.value=v.slice(0,ini)+nuevo+v.slice(fin);
-  ta.selectionStart=ini;ta.selectionEnd=ini+nuevo.length;
-  ta.focus();
-}
-function hojaNegrita(){
-  var ta=$("#hjText"),v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
-  var sel=v.slice(a,b);
-  if(!sel){ta.focus();return;}
-  var quitar=/^\*\*([^*]+)\*\*$/.test(sel);
-  /* Al envolver se quitan las marcas de adentro: "**a** y **b**" entero en
-     negrita es "**a y b**", no cuatro asteriscos seguidos. */
-  var nuevo=quitar?sel.slice(2,-2):"**"+sel.replace(/\*\*/g,"")+"**";
-  ta.value=v.slice(0,a)+nuevo+v.slice(b);
-  ta.selectionStart=a;ta.selectionEnd=a+nuevo.length;
-  ta.focus();
-}
-$("#sh-hoja").addEventListener("click",function(e){
-  var b=e.target.closest("[data-hj]");if(!b)return;
-  var k=b.dataset.hj;
-  if(k==="h1")hojaLineas("# ");
-  else if(k==="h2")hojaLineas("## ");
-  else if(k==="li")hojaLineas("- ");
-  else if(k==="b")hojaNegrita();
-  else if(k==="ord"){var ta=$("#hjText");ta.value=ordenarHoja(ta.value);ta.focus();}
-  hojaPreview();hojaSub();hojaDraftSet($("#hjText").value);
-});
-$("#hjText").addEventListener("input",function(){
-  hojaSub();
+/* Lo que cambia en el editor: el conteo, y el borrador en este aparato. */
+/* Lo que cambia en el editor se mide en la pausa, no en cada tecla: recorrer
+   un articulo entero por letra tecleada se nota en la tableta, y cambiar la
+   cabecera en cada pulsacion es un repintado mas en la tinta. */
+function hojaCambio(){
+  var ed0=$("#hjEditor");
+  /* El navegador deja un <br> o un <p> vacio al borrar todo: :empty ya no
+     aplica, y la pista se pone con una clase. */
+  if(ed0)ed0.classList.toggle("hj-vacio",!ed0.textContent.trim()&&!ed0.querySelector("li,h1,h2,h3"));
   clearTimeout(hojaDraftT);
-  hojaDraftT=setTimeout(function(){hojaPreview();hojaDraftSet($("#hjText").value);},250);
+  hojaDraftT=setTimeout(function(){
+    var ed=$("#hjEditor"),ti=$("#hjTitle");if(!ed||!hojaEditing||!hojaCur)return;
+    var text=nodoAHoja(ed),ti2=ti?ti.value:"";
+    hojaSub(null,text.length);
+    /* Una hoja nueva sin nada escrito no deja borrador: si lo dejara, la
+       proxima vez se abriria el editor vacio en vez de la lista. */
+    if(!text&&!ti2.trim()&&!hojaCur.id){hojaDraftSet(null);return;}
+    hojaDraftSet({id:hojaCur.id,base:hojaBase,title:ti2,text:text});
+  },400);
+}
+/* La barra trabaja sobre lo seleccionado en el editor, como en un documento. */
+function hojaCmd(k){
+  var ed=$("#hjEditor");if(!ed)return;
+  ed.focus();
+  try{
+    if(k==="b")document.execCommand("bold");
+    else if(k==="i")document.execCommand("italic");
+    else if(k==="li")document.execCommand("insertUnorderedList");
+    else if(k==="h1"||k==="h2"){
+      var cur=String(document.queryCommandValue("formatBlock")||"").toLowerCase();
+      document.execCommand("formatBlock",false,cur===k?"<p>":"<"+k+">");
+    }
+    else if(k==="ord")ed.innerHTML=hojaHTML(ordenarHoja(nodoAHoja(ed)));
+  }catch(e){}
+  hojaCambio();
+}
+$("#hjBack").addEventListener("click",function(){
+  if(hojaPantalla==="lista"){closeHojas();return;}
+  if(hojaEditing&&!hojaCancelar())return;
+  hojaLista();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&hojasAbiertas()){
+    if(hojaEditing)return;   // escribiendo, Escape no tira nada
+    if(hojaPantalla==="lista")closeHojas();else hojaLista();
+  }
+});
+/* Tocar un boton de la barra no debe quitarle el foco al editor: se iria la
+   seleccion y el teclado bajaria y subiria en cada Negrita. */
+$("#hojaPage").addEventListener("mousedown",function(e){
+  if(e.target.closest&&e.target.closest(".hj-tools"))e.preventDefault();
+});
+$("#hojaPage").addEventListener("click",function(e){
+  var t=e.target.closest("[data-hj]");
+  if(t){hojaCmd(t.dataset.hj);return;}
+  var r=e.target.closest("[data-hoja]");
+  if(r)hojaAbrir(r.dataset.hoja);
+});
+$("#hojaPage").addEventListener("input",function(e){
+  if(e.target.id==="hjEditor"||e.target.id==="hjTitle")hojaCambio();
 });
 /* Lo pegado se convierte antes de entrar: del HTML de la pagina al formato
-   ligero, y lo que viene como texto pasa por Ordenar. Si trae varios
-   renglones, va en renglones propios. */
-$("#hjText").addEventListener("paste",function(e){
+   ligero y de ahi al documento, ya escapado y ordenado. Lo que no llega
+   formado entra como texto. */
+$("#hojaPage").addEventListener("paste",function(e){
+  var ed=$("#hjEditor");if(!ed||!ed.contains(e.target))return;
   var cd=e.clipboardData;if(!cd)return;
   var html="",txt="";
   try{html=cd.getData("text/html");txt=cd.getData("text/plain");}catch(e2){}
-  var ins=html?htmlAHoja(html):"";
-  if(!ins)ins=txt;
-  if(!ins)return;
-  var ta=this,a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
-  var pre=v.slice(0,a),post=v.slice(b);
-  /* Una palabra o frase pegada a media linea se queda tal cual, con sus
-     espacios: Ordenar es para renglones enteros, y recortaba "dijo Jehová que"
-     a "dijoJehováque". */
-  var entero=ins.indexOf("\n")!==-1||!pre||/\n$/.test(pre);
-  if(entero)ins=ordenarHoja(ins);
-  else if(txt&&txt.indexOf("\n")===-1)ins=txt;
+  var sel=window.getSelection&&window.getSelection();
+  var inicio=false;
+  try{
+    if(sel&&sel.rangeCount){
+      var rg=sel.getRangeAt(0),n=rg.startContainer;
+      inicio=rg.startOffset===0||(n.nodeType===3&&/^\s*$/.test(String(n.nodeValue).slice(0,rg.startOffset)));
+    }
+  }catch(e3){}
+  var p=hojaPegado(html,txt,inicio);
+  if(!p)return;
   e.preventDefault();
-  if(ins.indexOf("\n")!==-1){
-    if(pre&&!/\n$/.test(pre))pre+="\n";
-    if(post&&!/^\n/.test(post))post="\n"+post;
-  }
-  ta.value=pre+ins+post;
-  ta.selectionStart=ta.selectionEnd=(pre+ins).length;
-  hojaPreview();hojaSub();hojaDraftSet(ta.value);
+  try{
+    if(p.html)document.execCommand("insertHTML",false,p.html);
+    else document.execCommand("insertText",false,p.text);
+  }catch(e4){}
+  hojaCambio();
 });
 
 /* ═══════════════════════════════════════════════════════════════════════

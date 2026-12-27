@@ -189,6 +189,8 @@
     try { body = JSON.parse((init && init.body) || '{}'); } catch (e) {}
     TM.calls.push(body.action);
     if (TM.failTeam) return deadNetwork();
+    /* La sesion caduco: el servidor contesta 401 a lo que se pida (menos entrar). */
+    if (TM.expired && body.action !== 'login' && body.action !== 'status') return json({ error: 'Tu sesión terminó' }, 401);
 
     switch (body.action) {
       case 'status':
@@ -335,15 +337,37 @@
         TM.nights = body.nights; return json({ ok: true, nights: body.nights });
       case 'getPresence': case 'fieldPoll':
         return json({ ok: true, people: [], clips: [] });
-      /* La hoja de notas: una sola, en memoria, por carga de pagina. */
-      case 'getSheet':
-        return json({ ok: true, sheet: TM.sheet || { text: '', updatedAt: '', updatedName: '' } });
-      case 'setSheet':
+      /* Las hojas de notas: en memoria, por carga de pagina. */
+      case 'listSheets':
+        return json({ ok: true, sheets: (TM.sheets || []).slice() });
+      case 'saveSheet': {
         if (AS !== 'admin') return json({ error: 'Solo los administradores' }, 403);
-        if (TM.sheet && typeof body.base === 'string' && !body.force && TM.sheet.updatedAt !== body.base)
-          return json({ error: 'Alguien guardó otra versión de la hoja mientras editabas', conflict: true, sheet: TM.sheet }, 409);
-        TM.sheet = { text: String(body.text || ''), updatedAt: new Date().toISOString(), updatedName: USER.name };
-        return json({ ok: true, sheet: TM.sheet });
+        TM.sheets = TM.sheets || [];
+        var ex = body.id ? TM.sheets.filter(function (x) { return x.id === body.id; })[0] : null;
+        if (body.id && !ex) return json({ error: 'Esa hoja ya no existe' }, 404);
+        if (ex && typeof body.base === 'string' && !body.force && ex.updatedAt !== body.base)
+          return json({ error: 'Alguien guardó otra versión de la hoja mientras editabas', conflict: true, sheet: ex }, 409);
+        if (!String(body.text || '').trim() && !String(body.title || '').trim()) return json({ error: 'La hoja está vacía' }, 400);
+        TM.hojaSeq = (TM.hojaSeq || 0) + 1;
+        var rec = { id: ex ? ex.id : 'hj' + TM.hojaSeq, title: String(body.title || ''), text: String(body.text || ''),
+          consideredAt: ex ? ex.consideredAt : '', createdAt: ex ? ex.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString(), updatedName: USER.name };
+        if (ex) TM.sheets[TM.sheets.indexOf(ex)] = rec; else TM.sheets.push(rec);
+        return json({ ok: true, sheet: rec });
+      }
+      case 'setSheetConsidered': {
+        if (AS !== 'admin') return json({ error: 'Solo los administradores' }, 403);
+        if (body.date && !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return json({ error: 'Esa fecha no vale' }, 400);
+        var sc2 = (TM.sheets || []).filter(function (x) { return x.id === body.id; })[0];
+        if (!sc2) return json({ error: 'Esa hoja ya no existe' }, 404);
+        sc2.consideredAt = String(body.date || '');
+        return json({ ok: true, sheet: sc2 });
+      }
+      case 'deleteSheet':
+        if (AS !== 'admin') return json({ error: 'Solo los administradores' }, 403);
+        if (!(TM.sheets || []).some(function (x) { return x.id === body.id; })) return json({ error: 'Esa hoja ya no existe' }, 404);
+        TM.sheets = TM.sheets.filter(function (x) { return x.id !== body.id; });
+        return json({ ok: true });
       default:
         return json({ ok: true });
     }
